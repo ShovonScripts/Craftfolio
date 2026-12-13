@@ -70,7 +70,14 @@
     "unpublish": "Unpublish",
     "publishedBadge": "Live",
     "draftBadge": "Draft",
-    "viewSite": "View live site"
+    "viewSite": "View live site",
+    "pageViews": "Page views",
+    "projectViews": "Project views",
+    "uniqueVisitors": "Unique visitors",
+    "unreadMessages": "Unread messages",
+    "topProjects": "Top projects",
+    "noTopProjects": "No project views recorded in this period.",
+    "viewsLabel": "views"
   },
   "sectionsBuilder": {
     "title": "Sections Builder",

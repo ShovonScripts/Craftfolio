@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Footer } from '@/components/portfolio/layout/Footer';
 import { PortfolioNav } from '@/components/portfolio/layout/PortfolioNav';
 import { ThemeProvider } from '@/components/portfolio/layout/ThemeProvider';
+import { AnalyticsBeacon } from '@/components/portfolio/AnalyticsBeacon';
 import { SectionRenderer } from '@/components/portfolio/SectionRenderer';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
@@ -126,6 +127,7 @@ export default async function HomePage() {
   return (
     <ThemeProvider portfolio={portfolio}>
       <JsonLd data={personLd} />
+      <AnalyticsBeacon type="page_view" />
       <PortfolioNav portfolio={portfolio} />
       <SectionRenderer portfolio={portfolio} projects={projects} />
       <Footer portfolio={portfolio} />

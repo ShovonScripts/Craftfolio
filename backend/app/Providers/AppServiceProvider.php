@@ -29,6 +29,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->ip());
         });
 
+        RateLimiter::for('events', function (Request $request) {
+            return Limit::perMinute(60)->by($request->ip());
+        });
+
         ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {
             $frontendUrl = rtrim((string) env('FRONTEND_URL', 'http://localhost:3000'), '/');
             $email = urlencode($notifiable->getEmailForPasswordReset());

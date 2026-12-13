@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BeforeAfterPairController;
 use App\Http\Controllers\Api\V1\CatalogController;
@@ -35,6 +36,8 @@ Route::prefix('public')->group(function () {
     Route::get('/portfolio/projects/{slug}', [PublicPortfolioController::class, 'project']);
     Route::post('/portfolio/contact', [ContactMessageController::class, 'submit'])
         ->middleware('throttle:contact');
+    Route::post('/portfolio/events', [AnalyticsController::class, 'record'])
+        ->middleware('throttle:events');
     Route::get('/sitemap', [PublicPortfolioController::class, 'sitemap']);
 });
 
@@ -89,6 +92,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/messages', [ContactMessageController::class, 'index']);
     Route::patch('/messages/{contactMessage}', [ContactMessageController::class, 'update']);
     Route::delete('/messages/{contactMessage}', [ContactMessageController::class, 'destroy']);
+
+    Route::get('/analytics/summary', [AnalyticsController::class, 'summary']);
+    Route::get('/analytics/top-projects', [AnalyticsController::class, 'topProjects']);
 
     foreach ([
         'services' => ServiceController::class,

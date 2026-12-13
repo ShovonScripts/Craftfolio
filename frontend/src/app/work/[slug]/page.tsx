@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Footer } from '@/components/portfolio/layout/Footer';
 import { PortfolioNav } from '@/components/portfolio/layout/PortfolioNav';
 import { ThemeProvider } from '@/components/portfolio/layout/ThemeProvider';
+import { AnalyticsBeacon } from '@/components/portfolio/AnalyticsBeacon';
 import { BeforeAfterSlider } from '@/components/portfolio/project/BeforeAfterSlider';
 import { GalleryMasonry } from '@/components/portfolio/project/GalleryMasonry';
 import { VideoPlayer } from '@/components/portfolio/project/VideoPlayer';
@@ -128,6 +129,7 @@ export default async function ProjectDetailPage({
   return (
     <ThemeProvider portfolio={portfolio}>
       <JsonLd data={workLd} />
+      <AnalyticsBeacon type="project_view" projectSlug={project.slug} />
       <PortfolioNav portfolio={portfolio} />
       <main className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <Link

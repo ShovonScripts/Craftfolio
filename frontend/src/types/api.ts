@@ -343,3 +343,23 @@ export interface SitemapData {
     updated_at: string | null;
   }>;
 }
+
+export interface AnalyticsSummary {
+  range: '7d' | '30d' | '90d';
+  totals: {
+    page_views: number;
+    project_views: number;
+    contact_submits: number;
+    showreel_plays: number;
+    link_clicks: number;
+    unique_visitors: number;
+  };
+  unread_messages: number;
+}
+
+export interface TopProjectStat {
+  ulid: string;
+  title: string;
+  slug: string;
+  views: number;
+}
