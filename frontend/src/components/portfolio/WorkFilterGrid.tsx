@@ -41,8 +41,9 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
         <div className="flex flex-wrap gap-2" role="group" aria-label="Category filter">
           <button
             type="button"
+            aria-pressed={selectedCategory === 'all'}
             onClick={() => setSelectedCategory('all')}
-            className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition-colors ${
+            className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
               selectedCategory === 'all'
                 ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                 : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
@@ -54,8 +55,9 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
             <button
               key={cat.id}
               type="button"
+              aria-pressed={selectedCategory === cat.slug}
               onClick={() => setSelectedCategory(cat.slug)}
-              className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition-colors ${
+              className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedCategory === cat.slug
                   ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                   : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
@@ -70,8 +72,9 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
           <div className="flex flex-wrap gap-2" role="group" aria-label="Format filter">
             <button
               type="button"
+              aria-pressed={selectedType === 'all'}
               onClick={() => setSelectedType('all')}
-              className={`min-h-[44px] rounded-lg border px-3.5 text-xs font-medium uppercase tracking-wider transition-colors ${
+              className={`min-h-[44px] rounded-lg border px-3.5 text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedType === 'all'
                   ? 'border-[var(--accent)] text-[var(--accent)]'
                   : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
@@ -83,8 +86,9 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
               <button
                 key={type}
                 type="button"
+                aria-pressed={selectedType === type}
                 onClick={() => setSelectedType(type)}
-                className={`min-h-[44px] rounded-lg border px-3.5 text-xs font-medium uppercase tracking-wider transition-colors ${
+                className={`min-h-[44px] rounded-lg border px-3.5 text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   selectedType === type
                     ? 'border-[var(--accent)] text-[var(--accent)]'
                     : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
@@ -102,7 +106,11 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
       ) : (
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((project) => (
-            <ProjectCard key={project.ulid} project={project} />
+            <ProjectCard
+              key={project.ulid}
+              project={project}
+              headingLevel="h2"
+            />
           ))}
         </div>
       )}

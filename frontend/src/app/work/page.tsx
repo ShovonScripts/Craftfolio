@@ -63,7 +63,11 @@ export default async function WorkPage() {
   return (
     <ThemeProvider portfolio={portfolio}>
       <PortfolioNav portfolio={portfolio} />
-      <main className="mx-auto min-h-[75vh] max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto min-h-[75vh] max-w-[1440px] px-4 py-14 focus:outline-none sm:px-6 sm:py-20 lg:px-8"
+      >
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">
           {messages.portfolio.workTitle}
         </h1>

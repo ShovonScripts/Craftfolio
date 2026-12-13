@@ -131,10 +131,14 @@ export default async function ProjectDetailPage({
       <JsonLd data={workLd} />
       <AnalyticsBeacon type="project_view" projectSlug={project.slug} />
       <PortfolioNav portfolio={portfolio} />
-      <main className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-[1440px] px-4 py-12 focus:outline-none sm:px-6 sm:py-16 lg:px-8"
+      >
         <Link
           href="/work"
-          className="inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
+          className="inline-flex min-h-[44px] items-center rounded-md text-sm font-medium text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           ← {t.backToWork}
         </Link>

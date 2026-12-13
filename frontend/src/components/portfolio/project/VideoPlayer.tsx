@@ -55,7 +55,7 @@ export function VideoPlayer({ project }: { project: Project }) {
           />
           <div className="absolute inset-0 bg-black/35 transition-colors group-hover:bg-black/20" />
           <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-fg)] shadow-2xl transition-transform group-hover:scale-110">
-            <Play className="ml-0.5 h-6 w-6 fill-current" />
+            <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
           </span>
         </button>
       ) : embedUrl ? (

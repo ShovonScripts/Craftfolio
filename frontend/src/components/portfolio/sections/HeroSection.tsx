@@ -1,7 +1,7 @@
 import { ArrowDownRight } from 'lucide-react';
 import Link from 'next/link';
 import { MagneticButton } from '@/components/motion/MagneticButton';
-import { ScrollReveal } from '@/components/motion/ScrollReveal';
+import { HeroBackgroundVideo } from '@/components/portfolio/sections/HeroBackgroundVideo';
 import messages from '@/messages/en.json';
 import type { PublicPortfolio, SectionItem } from '@/types/api';
 
@@ -23,6 +23,9 @@ export function HeroSection({ portfolio, section }: SectionProps) {
       : portfolio.bio;
 
   const videoUrl = portfolio.showreel_media?.urls.original;
+  const isReducedMotion =
+    portfolio.settings?.motion_level === 'reduced' ||
+    portfolio.theme?.config?.motion_level === 'reduced';
 
   return (
     <section
@@ -30,14 +33,10 @@ export function HeroSection({ portfolio, section }: SectionProps) {
       className="relative flex min-h-[88vh] flex-col justify-end overflow-hidden border-b border-[var(--border)] px-4 pb-16 pt-24 sm:px-6 lg:px-8"
     >
       {videoUrl && (
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+        <HeroBackgroundVideo
           src={videoUrl}
+          poster={portfolio.avatar?.urls.lg ?? portfolio.avatar?.urls.original}
+          disabled={isReducedMotion}
         />
       )}
       <div
@@ -54,7 +53,7 @@ export function HeroSection({ portfolio, section }: SectionProps) {
       />
 
       <div className="relative mx-auto w-full max-w-[1440px]">
-        <ScrollReveal>
+        <div>
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--accent)]">
             {portfolio.niche?.label ?? portfolio.display_name}
             {portfolio.location ? ` · ${portfolio.location}` : ''}
@@ -75,7 +74,7 @@ export function HeroSection({ portfolio, section }: SectionProps) {
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 {t.heroCtaPrimary}
-                <ArrowDownRight className="h-4 w-4" />
+                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </MagneticButton>
             <Link
@@ -85,7 +84,7 @@ export function HeroSection({ portfolio, section }: SectionProps) {
               {t.heroCtaSecondary}
             </Link>
           </div>
-        </ScrollReveal>
+        </div>
 
         <p className="mt-14 text-xs uppercase tracking-[0.2em] text-[var(--fg-muted)]">
           {t.scrollCue}

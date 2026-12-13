@@ -54,7 +54,7 @@ export function SectionRenderer({
   projects: Project[];
 }) {
   return (
-    <main>
+    <main id="main-content" tabIndex={-1} className="focus:outline-none">
       {portfolio.sections
         .filter((section) => section.is_visible)
         .map((section) => {

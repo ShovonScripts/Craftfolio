@@ -13,28 +13,36 @@ const spaceGrotesk = Space_Grotesk({
   variable: '--font-space-grotesk',
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
+  display: 'swap',
 });
 
 const inter = Inter({
   variable: '--font-inter',
   subsets: ['latin'],
+  display: 'swap',
 });
 
 const instrumentSerif = Instrument_Serif({
   variable: '--font-instrument-serif',
   subsets: ['latin'],
   weight: ['400'],
+  display: 'swap',
+  preload: false,
 });
 
 const syne = Syne({
   variable: '--font-syne',
   subsets: ['latin'],
   weight: ['600', '700', '800'],
+  display: 'swap',
+  preload: false,
 });
 
 const manrope = Manrope({
   variable: '--font-manrope',
   subsets: ['latin'],
+  display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {

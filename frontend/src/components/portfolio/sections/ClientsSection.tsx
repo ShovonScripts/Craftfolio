@@ -25,9 +25,9 @@ export function ClientsSection({
     >
       <div className="mx-auto max-w-[1440px]">
         <ScrollReveal>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--fg-muted)]">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--fg-muted)]">
             {heading}
-          </p>
+          </h2>
           <ul className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-4">
             {portfolio.clients.map((client) => (
               <li
@@ -39,7 +39,7 @@ export function ClientsSection({
                     href={client.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors hover:text-[var(--accent)]"
+                    className="inline-flex min-h-[44px] items-center rounded-md transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   >
                     {client.name}
                   </a>

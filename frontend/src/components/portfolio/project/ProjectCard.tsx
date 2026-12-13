@@ -6,7 +6,14 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import type { Project } from '@/types/api';
 
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({
+  project,
+  headingLevel = 'h3',
+}: {
+  project: Project;
+  headingLevel?: 'h2' | 'h3';
+}) {
+  const Heading = headingLevel;
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hovering, setHovering] = useState(false);
 
@@ -52,9 +59,9 @@ export function ProjectCard({ project }: { project: Project }) {
         ) : (
           <div className="flex h-full w-full items-center justify-center text-[var(--fg-muted)]">
             {project.type === 'video' ? (
-              <Film className="h-8 w-8 opacity-50" />
+              <Film className="h-8 w-8 opacity-50" aria-hidden="true" />
             ) : (
-              <ImageIcon className="h-8 w-8 opacity-50" />
+              <ImageIcon className="h-8 w-8 opacity-50" aria-hidden="true" />
             )}
           </div>
         )}
@@ -89,9 +96,9 @@ export function ProjectCard({ project }: { project: Project }) {
 
       <div className="p-4 sm:p-5">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="font-display text-lg font-semibold tracking-tight text-[var(--fg)] group-hover:text-[var(--accent)]">
+          <Heading className="font-display text-lg font-semibold tracking-tight text-[var(--fg)] group-hover:text-[var(--accent)]">
             {project.title}
-          </h3>
+          </Heading>
           {project.year && (
             <span className="font-mono text-xs text-[var(--fg-muted)]">
               {project.year}

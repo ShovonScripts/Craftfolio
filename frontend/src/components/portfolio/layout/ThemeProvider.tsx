@@ -1,11 +1,22 @@
 'use client';
 
 import { MotionConfig } from 'framer-motion';
+import dynamic from 'next/dynamic';
 import type { CSSProperties, ReactNode } from 'react';
-import { CustomCursor } from '@/components/motion/CustomCursor';
 import { PageTransition } from '@/components/motion/PageTransition';
-import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import type { PublicPortfolio } from '@/types/api';
+
+const CustomCursor = dynamic(
+  () =>
+    import('@/components/motion/CustomCursor').then((mod) => mod.CustomCursor),
+  { ssr: false },
+);
+
+const SmoothScroll = dynamic(
+  () =>
+    import('@/components/motion/SmoothScroll').then((mod) => mod.SmoothScroll),
+  { ssr: false },
+);
 
 interface ThemeProviderProps {
   portfolio: PublicPortfolio;
@@ -61,13 +72,19 @@ export function ThemeProvider({ portfolio, children }: ThemeProviderProps) {
 
   return (
     <MotionConfig reducedMotion={isReducedMotion ? 'always' : 'user'}>
-      <SmoothScroll disabled={isReducedMotion} />
-      <CustomCursor enabled={customCursorEnabled} />
+      {!isReducedMotion && <SmoothScroll disabled={isReducedMotion} />}
+      {customCursorEnabled && <CustomCursor enabled={customCursorEnabled} />}
       <div
         data-theme={themeKey}
         style={style}
         className="min-h-screen bg-[var(--bg)] font-sans text-[var(--fg)] selection:bg-[var(--accent)] selection:text-[var(--accent-fg)]"
       >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--accent)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--accent-fg)] focus:outline-none focus:ring-2 focus:ring-[var(--fg)]"
+        >
+          Skip to main content
+        </a>
         <PageTransition>{children}</PageTransition>
       </div>
     </MotionConfig>

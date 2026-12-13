@@ -19,8 +19,8 @@ class RevalidateFrontend implements ShouldQueue
 
     public function handle(): void
     {
-        $frontendUrl = rtrim((string) env('FRONTEND_URL', ''), '/');
-        $secret = (string) env('REVALIDATE_SECRET', '');
+        $frontendUrl = rtrim((string) config('services.frontend.url', ''), '/');
+        $secret = (string) config('services.frontend.revalidate_secret', '');
 
         if ($frontendUrl === '' || $secret === '') {
             return;

@@ -45,7 +45,11 @@ export function TestimonialsSection({
                     aria-label={`${item.rating} out of 5 stars`}
                   >
                     {Array.from({ length: item.rating }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-current" />
+                      <Star
+                        key={i}
+                        className="h-4 w-4 fill-current"
+                        aria-hidden="true"
+                      />
                     ))}
                   </div>
                 )}

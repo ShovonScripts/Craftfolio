@@ -21,8 +21,8 @@ Type scale (fluid with `clamp`): display 56–160px, h1 40–88, h2 28–56, bod
 | Key | Vibe | Palette | Fonts |
 |---|---|---|---|
 | `noir` | Cinematic, film-title, best for video editors | #0A0A0B bg, #F5F5F4 fg, accent default #E5B454 | Display: Clash Display / Space Grotesk · Body: Inter |
-| `studio` | Editorial, bold grid, best for graphic designers | #F4F1EA bg, #111 fg, accent #FF4D2E | Display: Instrument Serif / Neue Montreal alt · Body: Inter |
-| `neon` | Futuristic, glow gradients, motion designers | #07070D bg, accent gradient #7C5CFF→#00E0FF | Display: Syne · Body: Manrope |
+| `studio` | Editorial, bold grid, best for graphic designers | #F4F1EA bg, #111 fg, accent #C92F14 | Display: Instrument Serif / Neue Montreal alt · Body: Inter |
+| `neon` | Futuristic, glow gradients, motion designers | #07070D bg, accent #8C72FF / #00E0FF | Display: Syne · Body: Manrope |
 Owners may override accent color and font pair within a curated list (contrast must pass WCAG AA — validate on save).
 
 ## Motion spec

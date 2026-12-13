@@ -80,7 +80,7 @@ export function ContactSection({
             <p className="mt-6 text-sm text-[var(--fg)]">
               <a
                 href={`mailto:${portfolio.email_public}`}
-                className="underline decoration-[var(--accent)] underline-offset-4 hover:text-[var(--accent)]"
+                className="inline-flex min-h-[44px] items-center rounded-md underline decoration-[var(--accent)] underline-offset-4 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 {portfolio.email_public}
               </a>
@@ -97,7 +97,7 @@ export function ContactSection({
             {mutation.isSuccess && (
               <div
                 role="status"
-                className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300"
+                className="rounded-lg border border-emerald-600/50 bg-emerald-500/15 px-4 py-3 text-sm font-medium text-[var(--fg)]"
               >
                 {t.contactSuccess}
               </div>
@@ -106,7 +106,7 @@ export function ContactSection({
             {errors.root?.message && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                className="rounded-lg border border-red-600/50 bg-red-500/15 px-4 py-3 text-sm font-medium text-[var(--fg)]"
               >
                 {errors.root.message}
               </div>
@@ -133,11 +133,19 @@ export function ContactSection({
                 <input
                   id="contact-name"
                   type="text"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={
+                    errors.name?.message ? 'contact-name-error' : undefined
+                  }
                   {...register('name')}
-                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
+                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 />
                 {errors.name?.message && (
-                  <p role="alert" className="mt-1 text-xs text-red-400">
+                  <p
+                    id="contact-name-error"
+                    role="alert"
+                    className="mt-1 text-xs font-medium text-red-500"
+                  >
                     {errors.name.message}
                   </p>
                 )}
@@ -153,11 +161,19 @@ export function ContactSection({
                 <input
                   id="contact-email"
                   type="email"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={
+                    errors.email?.message ? 'contact-email-error' : undefined
+                  }
                   {...register('email')}
-                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
+                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 />
                 {errors.email?.message && (
-                  <p role="alert" className="mt-1 text-xs text-red-400">
+                  <p
+                    id="contact-email-error"
+                    role="alert"
+                    className="mt-1 text-xs font-medium text-red-500"
+                  >
                     {errors.email.message}
                   </p>
                 )}
@@ -175,7 +191,7 @@ export function ContactSection({
                 id="contact-subject"
                 type="text"
                 {...register('subject')}
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               />
             </div>
 
@@ -189,11 +205,19 @@ export function ContactSection({
               <textarea
                 id="contact-message"
                 rows={4}
+                aria-invalid={Boolean(errors.message)}
+                aria-describedby={
+                  errors.message?.message ? 'contact-message-error' : undefined
+                }
                 {...register('message')}
-                className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3.5 text-sm text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3.5 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               />
               {errors.message?.message && (
-                <p role="alert" className="mt-1 text-xs text-red-400">
+                <p
+                  id="contact-message-error"
+                  role="alert"
+                  className="mt-1 text-xs font-medium text-red-500"
+                >
                   {errors.message.message}
                 </p>
               )}
@@ -202,7 +226,7 @@ export function ContactSection({
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="min-h-[44px] rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="min-h-[44px] rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)] disabled:opacity-60"
             >
               {mutation.isPending ? t.contactSending : t.contactSend}
             </button>

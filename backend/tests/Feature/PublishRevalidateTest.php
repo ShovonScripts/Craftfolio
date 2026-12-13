@@ -34,8 +34,8 @@ it('calls frontend revalidate webhook with secret header', function () {
         'http://localhost:3000/api/revalidate' => Http::response(['revalidated' => true], 200),
     ]);
 
-    putenv('FRONTEND_URL=http://localhost:3000');
-    putenv('REVALIDATE_SECRET=test-secret');
+    config()->set('services.frontend.url', 'http://localhost:3000');
+    config()->set('services.frontend.revalidate_secret', 'test-secret');
 
     (new RevalidateFrontend(['portfolio']))->handle();
 
