@@ -26,3 +26,6 @@ frontend/.next/
 frontend/out/
 frontend/build/
 frontend/npm-debug.log*
+
+# Release packages
+dist/
