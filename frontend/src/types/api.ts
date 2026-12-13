@@ -363,3 +363,13 @@ export interface TopProjectStat {
   slug: string;
   views: number;
 }
+
+export interface ContactMessageItem {
+  id: number;
+  name: string;
+  email: string;
+  subject: string | null;
+  message: string;
+  is_read: boolean;
+  created_at: string | null;
+}

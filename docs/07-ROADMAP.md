@@ -27,7 +27,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 - [x] Publish/unpublish + on-demand revalidation
 - [x] SEO: metadata, OG, sitemap, JSON-LD
 - [x] Basic analytics events + dashboard summary
-- [ ] Dashboard polish: empty states, skeletons, toasts, mobile layout
+- [x] Dashboard polish: empty states, skeletons, toasts, mobile layout
 - [ ] cPanel deployment guide & build/package script (export/package for client delivery)
 
 ## Phase 2 — Wow factor
