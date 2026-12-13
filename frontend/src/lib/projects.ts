@@ -83,6 +83,15 @@ export async function attachProjectMedia(
   return res.data;
 }
 
+export async function detachProjectMedia(
+  projectUlid: string,
+  mediaUlid: string,
+): Promise<void> {
+  await apiFetch(`/projects/${projectUlid}/media/${mediaUlid}`, {
+    method: 'DELETE',
+  });
+}
+
 export async function fetchCategories(): Promise<Category[]> {
   const res = await apiFetch<ApiResponse<Category[]>>('/categories');
   return res.data;

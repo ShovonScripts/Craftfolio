@@ -1,0 +1,356 @@
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Trash2, Upload } from 'lucide-react';
+import Image from 'next/image';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { DashboardPageHeader } from '@/components/dashboard/SectionShell';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useToast } from '@/components/ui/ToastProvider';
+import { uploadMediaFile } from '@/lib/media';
+import { fetchOwnerPortfolio, updateOwnerPortfolio } from '@/lib/portfolio';
+import type { Portfolio } from '@/types/api';
+
+export default function DashboardProfilePage() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const { data: portfolio, isLoading } = useQuery({
+    queryKey: ['portfolio'],
+    queryFn: fetchOwnerPortfolio,
+  });
+
+  const [displayName, setDisplayName] = useState('');
+  const [headline, setHeadline] = useState('');
+  const [location, setLocation] = useState('');
+  const [emailPublic, setEmailPublic] = useState('');
+  const [phonePublic, setPhonePublic] = useState('');
+  const [availability, setAvailability] =
+    useState<Portfolio['availability']>('available');
+  const [showreelUrl, setShowreelUrl] = useState('');
+  const [bio, setBio] = useState('');
+  const [avatarUlid, setAvatarUlid] = useState<string | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [showreelMediaUlid, setShowreelMediaUlid] = useState<string | null>(
+    null,
+  );
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [uploadingReel, setUploadingReel] = useState(false);
+
+  useEffect(() => {
+    if (!portfolio) return;
+    setDisplayName(portfolio.display_name);
+    setHeadline(portfolio.headline ?? '');
+    setLocation(portfolio.location ?? '');
+    setEmailPublic(portfolio.email_public ?? '');
+    setPhonePublic(portfolio.phone_public ?? '');
+    setAvailability(portfolio.availability);
+    setShowreelUrl(portfolio.showreel_url ?? '');
+    setBio(portfolio.bio ?? '');
+    setAvatarUlid(portfolio.avatar?.ulid ?? null);
+    setAvatarPreview(
+      portfolio.avatar?.urls.md ?? portfolio.avatar?.urls.original ?? null,
+    );
+    setShowreelMediaUlid(portfolio.showreel_media?.ulid ?? null);
+  }, [portfolio]);
+
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      updateOwnerPortfolio({
+        display_name: displayName.trim(),
+        headline: headline.trim() || null,
+        location: location.trim() || null,
+        email_public: emailPublic.trim() || null,
+        phone_public: phonePublic.trim() || null,
+        availability,
+        showreel_url: showreelUrl.trim() || null,
+        bio: bio.trim() || null,
+        avatar_media_ulid: avatarUlid,
+        showreel_media_ulid: showreelMediaUlid,
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['portfolio'] });
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      toast('Profile & hero saved.', 'success');
+    },
+    onError: (err) => {
+      toast(
+        err instanceof Error ? err.message : 'Unable to save profile',
+        'error',
+      );
+    },
+  });
+
+  const handleAvatarUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const asset = await uploadMediaFile(file, displayName || 'Profile avatar');
+      setAvatarUlid(asset.ulid);
+      setAvatarPreview(asset.urls.md ?? asset.urls.original);
+      toast('Avatar uploaded. Click Save profile to apply.', 'info');
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : 'Failed to upload avatar',
+        'error',
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleReelUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingReel(true);
+    try {
+      const asset = await uploadMediaFile(file, 'Showreel video');
+      setShowreelMediaUlid(asset.ulid);
+      toast('Showreel video uploaded. Click Save profile to apply.', 'info');
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : 'Failed to upload video',
+        'error',
+      );
+    } finally {
+      setUploadingReel(false);
+    }
+  };
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!displayName.trim()) return;
+    saveMutation.mutate();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-12 w-64" />
+        <Skeleton className="h-64" />
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <DashboardPageHeader
+        title="Profile & Hero"
+        description="Your name, headline, bio, contact details, profile photo, and hero showreel."
+        action={
+          <button
+            type="submit"
+            disabled={saveMutation.isPending}
+            className="min-h-[44px] rounded-md bg-amber-400 px-5 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
+          >
+            {saveMutation.isPending ? 'Saving...' : 'Save profile'}
+          </button>
+        }
+      />
+
+      <section className="grid gap-6 rounded-lg border border-zinc-800 bg-zinc-900/60 p-5 sm:grid-cols-2">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+            Profile Photo / Avatar
+          </p>
+          <div className="mt-3 flex items-center gap-4">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-zinc-700 bg-zinc-950">
+              {avatarPreview ? (
+                <Image
+                  src={avatarPreview}
+                  alt={displayName || 'Avatar preview'}
+                  fill
+                  sizes="80px"
+                  className="object-cover"
+                />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center font-mono text-xs text-zinc-600">
+                  1:1
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3.5 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{uploadingAvatar ? 'Uploading...' : 'Upload photo'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  disabled={uploadingAvatar}
+                  className="sr-only"
+                />
+              </label>
+              {avatarUlid && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAvatarUlid(null);
+                    setAvatarPreview(null);
+                  }}
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-zinc-800 px-3 text-xs text-zinc-400 hover:border-red-500/40 hover:text-red-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+            Hero Background Video (Optional MP4/WebM)
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3.5 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{uploadingReel ? 'Uploading...' : 'Upload loop'}</span>
+              <input
+                type="file"
+                accept="video/mp4,video/webm"
+                onChange={handleReelUpload}
+                disabled={uploadingReel}
+                className="sr-only"
+              />
+            </label>
+            {showreelMediaUlid && (
+              <>
+                <span className="font-mono text-xs text-emerald-400">
+                  Video attached
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowreelMediaUlid(null)}
+                  className="text-xs text-zinc-400 hover:text-red-400"
+                >
+                  Remove
+                </button>
+              </>
+            )}
+          </div>
+          <p className="mt-2 text-xs text-zinc-500">
+            Keep muted background loops short (3–5s) for fast loading.
+          </p>
+        </div>
+      </section>
+
+      <section className="grid gap-4 rounded-lg border border-zinc-800 bg-zinc-900/60 p-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="prof-name" className="block text-xs text-zinc-400">
+            Display Name / Studio
+          </label>
+          <input
+            id="prof-name"
+            required
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="prof-headline"
+            className="block text-xs text-zinc-400"
+          >
+            Hero Headline
+          </label>
+          <input
+            id="prof-headline"
+            value={headline}
+            onChange={(e) => setHeadline(e.target.value)}
+            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="prof-avail" className="block text-xs text-zinc-400">
+            Availability Status
+          </label>
+          <select
+            id="prof-avail"
+            value={availability}
+            onChange={(e) =>
+              setAvailability(e.target.value as Portfolio['availability'])
+            }
+            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            <option value="available">Available for projects</option>
+            <option value="busy">Limited availability</option>
+            <option value="closed">Currently booked</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="prof-location"
+            className="block text-xs text-zinc-400"
+          >
+            Location
+          </label>
+          <input
+            id="prof-location"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder="Los Angeles, CA"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="prof-email" className="block text-xs text-zinc-400">
+            Public Contact Email
+          </label>
+          <input
+            id="prof-email"
+            type="email"
+            value={emailPublic}
+            onChange={(e) => setEmailPublic(e.target.value)}
+            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="prof-phone" className="block text-xs text-zinc-400">
+            Public Phone (Optional)
+          </label>
+          <input
+            id="prof-phone"
+            value={phonePublic}
+            onChange={(e) => setPhonePublic(e.target.value)}
+            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label htmlFor="prof-reel" className="block text-xs text-zinc-400">
+            Showreel Embed URL (YouTube or Vimeo)
+          </label>
+          <input
+            id="prof-reel"
+            type="url"
+            value={showreelUrl}
+            onChange={(e) => setShowreelUrl(e.target.value)}
+            placeholder="https://vimeo.com/..."
+            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label htmlFor="prof-bio" className="block text-xs text-zinc-400">
+            Bio / About Story
+          </label>
+          <textarea
+            id="prof-bio"
+            rows={4}
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 p-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          />
+        </div>
+      </section>
+    </form>
+  );
+}

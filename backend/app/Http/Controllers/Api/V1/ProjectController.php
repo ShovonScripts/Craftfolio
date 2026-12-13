@@ -9,6 +9,7 @@ use App\Http\Requests\Project\StoreProjectRequest;
 use App\Http\Requests\Project\UpdateProjectRequest;
 use App\Http\Resources\ProjectMediaResource;
 use App\Http\Resources\ProjectResource;
+use App\Jobs\RevalidateFrontend;
 use App\Models\MediaAsset;
 use App\Models\Portfolio;
 use App\Models\Project;
@@ -78,6 +79,8 @@ class ProjectController extends Controller
             $project->tags()->sync($validated['tag_ids']);
         }
 
+        RevalidateFrontend::dispatch(['portfolio']);
+
         return (new ProjectResource($project->load(['category', 'coverMedia', 'previewMedia', 'tags', 'mediaItems.mediaAsset'])))
             ->response()
             ->setStatusCode(201);
@@ -126,6 +129,8 @@ class ProjectController extends Controller
             $project->tags()->sync($tagIds);
         }
 
+        RevalidateFrontend::dispatch(['portfolio']);
+
         return new ProjectResource(
             $project->fresh(['category', 'coverMedia', 'previewMedia', 'tags', 'mediaItems.mediaAsset'])
         );
@@ -136,6 +141,8 @@ class ProjectController extends Controller
         Gate::authorize('delete', $project);
 
         $project->delete();
+
+        RevalidateFrontend::dispatch(['portfolio']);
 
         return response()->json(null, 204);
     }
@@ -149,6 +156,8 @@ class ProjectController extends Controller
                 ->where('ulid', $ulid)
                 ->update(['position' => $position]);
         }
+
+        RevalidateFrontend::dispatch(['portfolio']);
 
         return response()->json(['data' => ['message' => 'Projects reordered.']]);
     }

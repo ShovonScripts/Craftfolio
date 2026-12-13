@@ -10,6 +10,7 @@ use App\Http\Requests\Portfolio\StorePortfolioRequest;
 use App\Http\Requests\Portfolio\UpdatePortfolioRequest;
 use App\Http\Resources\PortfolioResource;
 use App\Jobs\RevalidateFrontend;
+use App\Models\MediaAsset;
 use App\Models\Niche;
 use App\Models\Portfolio;
 use App\Models\Section;
@@ -24,7 +25,7 @@ class PortfolioController extends Controller
     {
         $portfolio = $request->user()
             ->portfolio()
-            ->with(['niche', 'theme', 'sections'])
+            ->with(['niche', 'theme', 'sections', 'avatarMedia', 'showreelMedia'])
             ->firstOrFail();
 
         return new PortfolioResource($portfolio);
@@ -104,10 +105,24 @@ class PortfolioController extends Controller
             unset($validated['theme']);
         }
 
+        if (array_key_exists('avatar_media_ulid', $validated)) {
+            $validated['avatar_media_id'] = $validated['avatar_media_ulid']
+                ? MediaAsset::where('portfolio_id', $portfolio->id)->where('ulid', $validated['avatar_media_ulid'])->value('id')
+                : null;
+            unset($validated['avatar_media_ulid']);
+        }
+
+        if (array_key_exists('showreel_media_ulid', $validated)) {
+            $validated['showreel_media_id'] = $validated['showreel_media_ulid']
+                ? MediaAsset::where('portfolio_id', $portfolio->id)->where('ulid', $validated['showreel_media_ulid'])->value('id')
+                : null;
+            unset($validated['showreel_media_ulid']);
+        }
+
         $portfolio->update($validated);
         RevalidateFrontend::dispatch(['portfolio']);
 
-        return new PortfolioResource($portfolio->fresh(['niche', 'theme', 'sections']));
+        return new PortfolioResource($portfolio->fresh(['niche', 'theme', 'sections', 'avatarMedia', 'showreelMedia']));
     }
 
     public function publish(Request $request): PortfolioResource

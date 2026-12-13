@@ -4,21 +4,37 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ExternalLink,
   FolderKanban,
+  ImagePlus,
   Pencil,
   Plus,
   Star,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  DashboardPageHeader,
+  ReorderButtons,
+} from '@/components/dashboard/SectionShell';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
+import { createCategory } from '@/lib/content';
+import { uploadMediaFile } from '@/lib/media';
 import {
+  attachProjectMedia,
+  createBeforeAfterPair,
   createProject,
+  deleteBeforeAfterPair,
   deleteProject,
+  detachProjectMedia,
+  fetchCategories,
+  fetchProject,
   fetchProjects,
+  reorderProjects,
   updateProject,
 } from '@/lib/projects';
 import messages from '@/messages/en.json';
@@ -28,6 +44,7 @@ interface ProjectFormState {
   ulid: string | null;
   title: string;
   type: 'video' | 'gallery' | 'case_study';
+  category_id: string;
   summary: string;
   description: string;
   client_name: string;
@@ -35,6 +52,9 @@ interface ProjectFormState {
   year: string;
   video_url: string;
   tools: string;
+  cover_media_ulid: string | null;
+  cover_preview: string | null;
+  preview_media_ulid: string | null;
   is_featured: boolean;
   is_published: boolean;
 }
@@ -43,6 +63,7 @@ const EMPTY_FORM: ProjectFormState = {
   ulid: null,
   title: '',
   type: 'video',
+  category_id: '',
   summary: '',
   description: '',
   client_name: '',
@@ -50,6 +71,9 @@ const EMPTY_FORM: ProjectFormState = {
   year: String(new Date().getFullYear()),
   video_url: '',
   tools: '',
+  cover_media_ulid: null,
+  cover_preview: null,
+  preview_media_ulid: null,
   is_featured: false,
   is_published: true,
 };
@@ -59,6 +83,7 @@ function toFormState(project: Project): ProjectFormState {
     ulid: project.ulid,
     title: project.title,
     type: project.type,
+    category_id: project.category ? String(project.category.id) : '',
     summary: project.summary ?? '',
     description: project.description ?? '',
     client_name: project.client_name ?? '',
@@ -66,6 +91,10 @@ function toFormState(project: Project): ProjectFormState {
     year: project.year ? String(project.year) : '',
     video_url: project.video_url ?? '',
     tools: project.tools.join(', '),
+    cover_media_ulid: project.cover?.ulid ?? null,
+    cover_preview:
+      project.cover?.urls.md ?? project.cover?.urls.original ?? null,
+    preview_media_ulid: project.preview?.ulid ?? null,
     is_featured: project.is_featured,
     is_published: project.is_published,
   };
@@ -78,10 +107,38 @@ export default function DashboardProjectsPage() {
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [form, setForm] = useState<ProjectFormState>(EMPTY_FORM);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingPreview, setUploadingPreview] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [uploadingBeforeAfter, setUploadingBeforeAfter] = useState(false);
+  const [beforeFile, setBeforeFile] = useState<File | null>(null);
+  const [afterFile, setAfterFile] = useState<File | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['projects'],
     queryFn: () => fetchProjects(),
+  });
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: fetchCategories,
+  });
+
+  const { data: activeDetail } = useQuery({
+    queryKey: ['project', form.ulid],
+    queryFn: () => fetchProject(form.ulid!),
+    enabled: Boolean(editorOpen && form.ulid),
+  });
+
+  const categoryMutation = useMutation({
+    mutationFn: (name: string) => createCategory(name),
+    onSuccess: async (created) => {
+      await queryClient.invalidateQueries({ queryKey: ['categories'] });
+      setForm((prev) => ({ ...prev, category_id: String(created.id) }));
+      setNewCategoryName('');
+      toast(`Category "${created.name}" added.`, 'success');
+    },
   });
 
   const saveMutation = useMutation({
@@ -90,12 +147,15 @@ export default function DashboardProjectsPage() {
       const payload: CreateProjectPayload = {
         type: state.type,
         title: state.title.trim(),
+        category_id: state.category_id ? Number(state.category_id) : null,
         summary: state.summary.trim() || null,
         description: state.description.trim() || null,
         client_name: state.client_name.trim() || null,
         role: state.role.trim() || null,
         year: parsedYear && !Number.isNaN(parsedYear) ? parsedYear : null,
         video_url: state.video_url.trim() || null,
+        cover_media_ulid: state.cover_media_ulid,
+        preview_media_ulid: state.preview_media_ulid,
         tools: state.tools
           .split(',')
           .map((item) => item.trim())
@@ -109,11 +169,15 @@ export default function DashboardProjectsPage() {
       }
       return createProject(payload);
     },
-    onSuccess: async () => {
+    onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: ['projects'] });
       toast(t.projectSaved, 'success');
-      setEditorOpen(false);
-      setForm(EMPTY_FORM);
+      if (!form.ulid) {
+        setForm(toFormState(saved));
+      } else {
+        setEditorOpen(false);
+        setForm(EMPTY_FORM);
+      }
     },
     onError: (err) => {
       toast(
@@ -139,6 +203,109 @@ export default function DashboardProjectsPage() {
     },
   });
 
+  const reorderMutation = useMutation({
+    mutationFn: reorderProjects,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['projects'] });
+    },
+  });
+
+  const projects = data?.data ?? [];
+
+  const move = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= projects.length) return;
+    const next = [...projects];
+    const [removed] = next.splice(index, 1);
+    next.splice(target, 0, removed);
+    reorderMutation.mutate(next.map((p) => p.ulid));
+  };
+
+  const handleCoverUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingCover(true);
+    try {
+      const asset = await uploadMediaFile(file, form.title || 'Project cover');
+      setForm((prev) => ({
+        ...prev,
+        cover_media_ulid: asset.ulid,
+        cover_preview: asset.urls.md ?? asset.urls.original,
+      }));
+      toast('Cover uploaded. Click Save project to apply.', 'info');
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : 'Failed to upload cover',
+        'error',
+      );
+    } finally {
+      setUploadingCover(false);
+    }
+  };
+
+  const handlePreviewUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPreview(true);
+    try {
+      const asset = await uploadMediaFile(file, form.title || 'Hover preview');
+      setForm((prev) => ({ ...prev, preview_media_ulid: asset.ulid }));
+      toast('Hover preview video uploaded. Click Save project.', 'info');
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : 'Failed to upload preview',
+        'error',
+      );
+    } finally {
+      setUploadingPreview(false);
+    }
+  };
+
+  const handleGalleryUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !form.ulid) return;
+    setUploadingGallery(true);
+    try {
+      const asset = await uploadMediaFile(file, form.title || 'Gallery image');
+      await attachProjectMedia(form.ulid, asset.ulid);
+      await queryClient.invalidateQueries({ queryKey: ['project', form.ulid] });
+      toast('Image added to project gallery.', 'success');
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : 'Failed to attach image',
+        'error',
+      );
+    } finally {
+      setUploadingGallery(false);
+    }
+  };
+
+  const handleBeforeAfterAdd = async () => {
+    if (!form.ulid || !beforeFile || !afterFile) return;
+    setUploadingBeforeAfter(true);
+    try {
+      const [beforeAsset, afterAsset] = await Promise.all([
+        uploadMediaFile(beforeFile, 'Before'),
+        uploadMediaFile(afterFile, 'After'),
+      ]);
+      await createBeforeAfterPair(form.ulid, {
+        before_media_ulid: beforeAsset.ulid,
+        after_media_ulid: afterAsset.ulid,
+      });
+      setBeforeFile(null);
+      setAfterFile(null);
+      await queryClient.invalidateQueries({ queryKey: ['project', form.ulid] });
+      toast('Before/After pair added.', 'success');
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : 'Failed to add Before/After pair',
+        'error',
+      );
+    } finally {
+      setUploadingBeforeAfter(false);
+    }
+  };
+
   const openCreate = () => {
     setForm(EMPTY_FORM);
     setEditorOpen(true);
@@ -155,32 +322,25 @@ export default function DashboardProjectsPage() {
     saveMutation.mutate(form);
   };
 
-  const projects = data?.data ?? [];
-
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-zinc-50">
-            {t.projectsTitle}
-          </h1>
-          <p className="mt-1 text-sm text-zinc-400">{t.projectsSubtitle}</p>
-        </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-amber-400 px-4 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          {t.quickCreateProject}
-        </button>
-      </div>
+      <DashboardPageHeader
+        title={t.projectsTitle}
+        description="Create, reorder, upload covers & galleries, and publish projects."
+        action={
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-amber-400 px-4 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            {t.quickCreateProject}
+          </button>
+        }
+      />
 
       {editorOpen && (
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-4 rounded-lg border border-amber-400/30 bg-zinc-900/80 p-5 sm:p-6"
-        >
+        <div className="space-y-5 rounded-lg border border-amber-400/30 bg-zinc-900/80 p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-zinc-100">
               {form.ulid ? `Edit: ${form.title}` : t.quickCreateProject}
@@ -189,206 +349,431 @@ export default function DashboardProjectsPage() {
               type="button"
               aria-label={t.closeEditor}
               onClick={() => setEditorOpen(false)}
-              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-zinc-800 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="proj-title"
-                className="block text-xs font-medium text-zinc-400"
-              >
-                Title
-              </label>
-              <input
-                id="proj-title"
-                required
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="proj-type"
-                className="block text-xs font-medium text-zinc-400"
-              >
-                Format
-              </label>
-              <select
-                id="proj-type"
-                value={form.type}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    type: e.target.value as 'video' | 'gallery' | 'case_study',
-                  })
-                }
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              >
-                <option value="video">Video</option>
-                <option value="gallery">Gallery</option>
-                <option value="case_study">Case Study</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="proj-client"
-                className="block text-xs font-medium text-zinc-400"
-              >
-                Client
-              </label>
-              <input
-                id="proj-client"
-                value={form.client_name}
-                onChange={(e) =>
-                  setForm({ ...form, client_name: e.target.value })
-                }
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label
-                  htmlFor="proj-role"
+                  htmlFor="proj-title"
                   className="block text-xs font-medium text-zinc-400"
                 >
-                  Role
+                  Title
                 </label>
                 <input
-                  id="proj-role"
-                  value={form.role}
-                  onChange={(e) => setForm({ ...form, role: e.target.value })}
-                  className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  id="proj-title"
+                  required
+                  value={form.title}
+                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
                 />
               </div>
+
               <div>
                 <label
-                  htmlFor="proj-year"
+                  htmlFor="proj-type"
                   className="block text-xs font-medium text-zinc-400"
                 >
-                  Year
+                  Format
+                </label>
+                <select
+                  id="proj-type"
+                  value={form.type}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      type: e.target.value as 'video' | 'gallery' | 'case_study',
+                    })
+                  }
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                >
+                  <option value="video">Video</option>
+                  <option value="gallery">Gallery</option>
+                  <option value="case_study">Case Study</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="proj-cat"
+                  className="block text-xs font-medium text-zinc-400"
+                >
+                  Category
+                </label>
+                <select
+                  id="proj-cat"
+                  value={form.category_id}
+                  onChange={(e) =>
+                    setForm({ ...form, category_id: e.target.value })
+                  }
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                >
+                  <option value="">Uncategorized</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={String(cat.id)}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="proj-new-cat"
+                  className="block text-xs font-medium text-zinc-400"
+                >
+                  Quick Add Category
+                </label>
+                <div className="mt-1 flex gap-2">
+                  <input
+                    id="proj-new-cat"
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    placeholder="e.g. Commercial"
+                    className="min-h-[44px] flex-1 rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  />
+                  <button
+                    type="button"
+                    disabled={!newCategoryName.trim() || categoryMutation.isPending}
+                    onClick={() => categoryMutation.mutate(newCategoryName.trim())}
+                    className="min-h-[44px] rounded-md border border-zinc-700 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="proj-client"
+                  className="block text-xs font-medium text-zinc-400"
+                >
+                  Client
                 </label>
                 <input
-                  id="proj-year"
-                  type="number"
-                  value={form.year}
-                  onChange={(e) => setForm({ ...form, year: e.target.value })}
-                  className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  id="proj-client"
+                  value={form.client_name}
+                  onChange={(e) =>
+                    setForm({ ...form, client_name: e.target.value })
+                  }
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="proj-role"
+                    className="block text-xs font-medium text-zinc-400"
+                  >
+                    Role
+                  </label>
+                  <input
+                    id="proj-role"
+                    value={form.role}
+                    onChange={(e) => setForm({ ...form, role: e.target.value })}
+                    className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="proj-year"
+                    className="block text-xs font-medium text-zinc-400"
+                  >
+                    Year
+                  </label>
+                  <input
+                    id="proj-year"
+                    type="number"
+                    value={form.year}
+                    onChange={(e) => setForm({ ...form, year: e.target.value })}
+                    className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="proj-video"
+                  className="block text-xs font-medium text-zinc-400"
+                >
+                  Video URL (YouTube / Vimeo, optional)
+                </label>
+                <input
+                  id="proj-video"
+                  type="url"
+                  value={form.video_url}
+                  onChange={(e) =>
+                    setForm({ ...form, video_url: e.target.value })
+                  }
+                  placeholder="https://vimeo.com/..."
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="proj-tools"
+                  className="block text-xs font-medium text-zinc-400"
+                >
+                  Tools (comma-separated)
+                </label>
+                <input
+                  id="proj-tools"
+                  value={form.tools}
+                  onChange={(e) => setForm({ ...form, tools: e.target.value })}
+                  placeholder="DaVinci Resolve, Premiere Pro"
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="proj-summary"
+                  className="block text-xs font-medium text-zinc-400"
+                >
+                  Short Summary
+                </label>
+                <input
+                  id="proj-summary"
+                  value={form.summary}
+                  onChange={(e) =>
+                    setForm({ ...form, summary: e.target.value })
+                  }
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="proj-desc"
+                  className="block text-xs font-medium text-zinc-400"
+                >
+                  Case Study / Full Description
+                </label>
+                <textarea
+                  id="proj-desc"
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) =>
+                    setForm({ ...form, description: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 p-3 text-sm text-zinc-100"
                 />
               </div>
             </div>
 
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="proj-video"
-                className="block text-xs font-medium text-zinc-400"
-              >
-                Video URL (YouTube / Vimeo, optional)
-              </label>
-              <input
-                id="proj-video"
-                type="url"
-                value={form.video_url}
-                onChange={(e) =>
-                  setForm({ ...form, video_url: e.target.value })
-                }
-                placeholder="https://vimeo.com/..."
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="proj-tools"
-                className="block text-xs font-medium text-zinc-400"
-              >
-                Tools (comma-separated)
-              </label>
-              <input
-                id="proj-tools"
-                value={form.tools}
-                onChange={(e) => setForm({ ...form, tools: e.target.value })}
-                placeholder="DaVinci Resolve, Premiere Pro"
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="proj-summary"
-                className="block text-xs font-medium text-zinc-400"
-              >
-                Summary
-              </label>
-              <input
-                id="proj-summary"
-                value={form.summary}
-                onChange={(e) => setForm({ ...form, summary: e.target.value })}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="proj-desc"
-                className="block text-xs font-medium text-zinc-400"
-              >
-                Case Study / Description
-              </label>
-              <textarea
-                id="proj-desc"
-                rows={3}
-                value={form.description}
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
-                className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <div className="flex flex-wrap items-center gap-5">
-              <label className="flex items-center gap-2 text-xs text-zinc-300">
+            <div className="flex flex-wrap items-center gap-4 border-t border-zinc-800 pt-4">
+              {form.cover_preview && (
+                <div className="relative h-14 w-24 overflow-hidden rounded border border-zinc-700">
+                  <Image
+                    src={form.cover_preview}
+                    alt="Cover preview"
+                    fill
+                    sizes="96px"
+                    className="object-cover"
+                  />
+                </div>
+              )}
+              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3.5 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{uploadingCover ? 'Uploading...' : 'Upload cover (16:9)'}</span>
                 <input
-                  type="checkbox"
-                  checked={form.is_featured}
-                  onChange={(e) =>
-                    setForm({ ...form, is_featured: e.target.checked })
-                  }
-                  className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverUpload}
+                  disabled={uploadingCover}
+                  className="sr-only"
                 />
-                <span>{t.featuredLabel}</span>
               </label>
-              <label className="flex items-center gap-2 text-xs text-zinc-300">
+
+              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3.5 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {uploadingPreview ? 'Uploading...' : 'Upload hover video'}
+                </span>
                 <input
-                  type="checkbox"
-                  checked={form.is_published}
-                  onChange={(e) =>
-                    setForm({ ...form, is_published: e.target.checked })
-                  }
-                  className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                  type="file"
+                  accept="video/mp4,video/webm"
+                  onChange={handlePreviewUpload}
+                  disabled={uploadingPreview}
+                  className="sr-only"
                 />
-                <span>{t.publishedBadge}</span>
               </label>
+              {form.preview_media_ulid && (
+                <span className="font-mono text-xs text-emerald-400">
+                  Hover video ready
+                </span>
+              )}
             </div>
 
-            <button
-              type="submit"
-              disabled={saveMutation.isPending}
-              className="min-h-[44px] rounded-lg bg-amber-400 px-5 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
-            >
-              {saveMutation.isPending ? messages.common.loading : t.saveProject}
-            </button>
-          </div>
-        </form>
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-5">
+                <label className="flex items-center gap-2 text-xs text-zinc-300">
+                  <input
+                    type="checkbox"
+                    checked={form.is_featured}
+                    onChange={(e) =>
+                      setForm({ ...form, is_featured: e.target.checked })
+                    }
+                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                  />
+                  <span>{t.featuredLabel}</span>
+                </label>
+                <label className="flex items-center gap-2 text-xs text-zinc-300">
+                  <input
+                    type="checkbox"
+                    checked={form.is_published}
+                    onChange={(e) =>
+                      setForm({ ...form, is_published: e.target.checked })
+                    }
+                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                  />
+                  <span>{t.publishedBadge}</span>
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                disabled={saveMutation.isPending}
+                className="min-h-[44px] rounded-md bg-amber-400 px-5 text-sm font-semibold text-zinc-950 hover:bg-amber-300 disabled:opacity-60"
+              >
+                {saveMutation.isPending ? messages.common.loading : t.saveProject}
+              </button>
+            </div>
+          </form>
+
+          {form.ulid && (
+            <div className="space-y-4 border-t border-zinc-800 pt-4">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                    Gallery Images ({activeDetail?.media_items?.length ?? 0})
+                  </p>
+                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+                    <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {uploadingGallery ? 'Uploading...' : 'Add gallery image'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleGalleryUpload}
+                      disabled={uploadingGallery}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+
+                {(activeDetail?.media_items?.length ?? 0) > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {activeDetail?.media_items?.map((item) => {
+                      const img =
+                        item.media?.urls.thumb ??
+                        item.media?.urls.md ??
+                        item.media?.urls.original;
+                      return (
+                        <div
+                          key={item.id}
+                          className="relative h-20 w-28 overflow-hidden rounded border border-zinc-700 bg-zinc-950"
+                        >
+                          {img && (
+                            <Image
+                              src={img}
+                              alt={item.caption || 'Gallery item'}
+                              fill
+                              sizes="112px"
+                              className="object-cover"
+                            />
+                          )}
+                          {item.media?.ulid && (
+                            <button
+                              type="button"
+                              aria-label="Remove image"
+                              onClick={async () => {
+                                await detachProjectMedia(
+                                  form.ulid!,
+                                  item.media!.ulid,
+                                );
+                                await queryClient.invalidateQueries({
+                                  queryKey: ['project', form.ulid],
+                                });
+                              }}
+                              className="absolute right-1 top-1 rounded bg-black/80 p-1 text-zinc-200 hover:text-red-400"
+                            >
+                              <X className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t border-zinc-800/80 pt-4">
+                <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                  Before / After Slider ({activeDetail?.before_after_pairs?.length ?? 0})
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    aria-label="Before image"
+                    onChange={(e) => setBeforeFile(e.target.files?.[0] ?? null)}
+                    className="text-xs text-zinc-300 file:mr-2 file:rounded file:border file:border-zinc-700 file:bg-zinc-950 file:px-2.5 file:py-1.5 file:text-xs file:text-zinc-200"
+                  />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    aria-label="After image"
+                    onChange={(e) => setAfterFile(e.target.files?.[0] ?? null)}
+                    className="text-xs text-zinc-300 file:mr-2 file:rounded file:border file:border-zinc-700 file:bg-zinc-950 file:px-2.5 file:py-1.5 file:text-xs file:text-zinc-200"
+                  />
+                  <button
+                    type="button"
+                    disabled={!beforeFile || !afterFile || uploadingBeforeAfter}
+                    onClick={handleBeforeAfterAdd}
+                    className="min-h-[38px] rounded-md border border-zinc-700 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+                  >
+                    {uploadingBeforeAfter ? 'Uploading...' : 'Add comparison'}
+                  </button>
+                </div>
+
+                {(activeDetail?.before_after_pairs?.length ?? 0) > 0 && (
+                  <ul className="mt-3 space-y-1.5">
+                    {activeDetail?.before_after_pairs?.map((pair) => (
+                      <li
+                        key={pair.id}
+                        className="flex items-center justify-between rounded border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-xs text-zinc-300"
+                      >
+                        <span>
+                          {pair.label_before} ↔ {pair.label_after}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await deleteBeforeAfterPair(form.ulid!, pair.id);
+                            await queryClient.invalidateQueries({
+                              queryKey: ['project', form.ulid],
+                            });
+                          }}
+                          className="text-zinc-400 hover:text-red-400"
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
       {isLoading ? (
@@ -407,7 +792,7 @@ export default function DashboardProjectsPage() {
         />
       ) : (
         <ul className="space-y-3">
-          {projects.map((project) => (
+          {projects.map((project, idx) => (
             <li
               key={project.ulid}
               className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 transition-colors hover:border-zinc-700"
@@ -425,16 +810,24 @@ export default function DashboardProjectsPage() {
                   )}
                 </div>
                 <p className="mt-0.5 font-mono text-xs text-zinc-400">
-                  {project.type.replace('_', ' ')} · /{project.slug}
+                  {project.type.replace('_', ' ')}
+                  {project.category ? ` · ${project.category.name}` : ''} · /
+                  {project.slug}
                   {project.year ? ` · ${project.year}` : ''}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                <ReorderButtons
+                  index={idx}
+                  total={projects.length}
+                  label={project.title}
+                  onMove={move}
+                />
                 {project.is_published && (
                   <Link
                     href={`/work/${project.slug}`}
-                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-zinc-800 px-3 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-600 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-zinc-800 px-3 text-xs font-medium text-zinc-300 hover:border-zinc-600 hover:text-zinc-100"
                   >
                     <span>View</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -443,7 +836,7 @@ export default function DashboardProjectsPage() {
                 <button
                   type="button"
                   onClick={() => openEdit(project)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-zinc-700 px-3 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-zinc-700 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
                 >
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   {t.editProject}
@@ -456,7 +849,7 @@ export default function DashboardProjectsPage() {
                       published: !project.is_published,
                     })
                   }
-                  className={`min-h-[44px] rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                  className={`min-h-[40px] rounded-md border px-3 text-xs font-medium ${
                     project.is_published
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
                       : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'
@@ -468,7 +861,7 @@ export default function DashboardProjectsPage() {
                   type="button"
                   aria-label={`${t.delete} ${project.title}`}
                   onClick={() => deleteMutation.mutate(project.ulid)}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 transition-colors hover:border-red-500/40 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-zinc-800 text-zinc-400 hover:border-red-500/40 hover:text-red-400"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>

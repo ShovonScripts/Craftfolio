@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\RevalidateFrontend;
 use App\Models\MediaAsset;
 use App\Models\Portfolio;
 use Illuminate\Database\Eloquent\Model;
@@ -75,6 +76,8 @@ abstract class PortfolioItemController extends Controller
             'position' => $attributes['position'] ?? $nextPosition,
         ]));
 
+        RevalidateFrontend::dispatch(['portfolio']);
+
         return (new $resource($item->load($this->relations())))
             ->response()
             ->setStatusCode(201);
@@ -92,6 +95,8 @@ abstract class PortfolioItemController extends Controller
         $validated = $request->validate($this->updateRules($portfolio));
         $item->update($this->prepareAttributes($portfolio, $validated));
 
+        RevalidateFrontend::dispatch(['portfolio']);
+
         return new $resource($item->fresh($this->relations()));
     }
 
@@ -104,6 +109,8 @@ abstract class PortfolioItemController extends Controller
         abort_unless((int) $item->portfolio_id === $portfolio->id, 403);
 
         $item->delete();
+
+        RevalidateFrontend::dispatch(['portfolio']);
 
         return response()->json(null, 204);
     }
@@ -123,6 +130,8 @@ abstract class PortfolioItemController extends Controller
                 ->where('id', $id)
                 ->update(['position' => $position]);
         }
+
+        RevalidateFrontend::dispatch(['portfolio']);
 
         return response()->json(['data' => ['message' => 'Items reordered.']]);
     }

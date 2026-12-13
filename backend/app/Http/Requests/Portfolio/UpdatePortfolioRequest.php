@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Portfolio;
 
 use App\Enums\AvailabilityStatus;
+use App\Models\Portfolio;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,6 +19,8 @@ class UpdatePortfolioRequest extends FormRequest
      */
     public function rules(): array
     {
+        $portfolioId = Portfolio::where('user_id', $this->user()?->id)->value('id');
+
         return [
             'niche' => ['sometimes', 'string', Rule::exists('niches', 'key')],
             'theme' => ['sometimes', 'string', Rule::exists('themes', 'key')->where('is_active', true)],
@@ -29,6 +32,16 @@ class UpdatePortfolioRequest extends FormRequest
             'phone_public' => ['nullable', 'string', 'max:40'],
             'availability' => ['sometimes', Rule::enum(AvailabilityStatus::class)],
             'showreel_url' => ['nullable', 'url', 'max:500'],
+            'avatar_media_ulid' => [
+                'nullable',
+                'string',
+                Rule::exists('media_assets', 'ulid')->where('portfolio_id', $portfolioId),
+            ],
+            'showreel_media_ulid' => [
+                'nullable',
+                'string',
+                Rule::exists('media_assets', 'ulid')->where('portfolio_id', $portfolioId),
+            ],
             'settings' => ['sometimes', 'array'],
             'seo' => ['sometimes', 'array'],
         ];

@@ -122,6 +122,8 @@ export interface Portfolio {
   published_at: string | null;
   niche?: Niche;
   theme?: Theme;
+  avatar?: MediaAsset | null;
+  showreel_media?: MediaAsset | null;
   sections?: SectionItem[];
 }
 
@@ -167,6 +169,8 @@ export interface UpdatePortfolioPayload {
   phone_public?: string | null;
   availability?: 'available' | 'busy' | 'closed';
   showreel_url?: string | null;
+  avatar_media_ulid?: string | null;
+  showreel_media_ulid?: string | null;
   settings?: Record<string, unknown>;
   seo?: Record<string, unknown>;
 }

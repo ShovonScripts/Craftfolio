@@ -11,12 +11,14 @@ app/
 ├─ install/                         # non-CLI cPanel web installer wizard (locked once installed)
 ├─ setup/                           # initial client setup wizard (niche → theme → profile) if not yet configured
 ├─ dashboard/                       # CSR, auth-guarded (middleware)
-│  ├─ page.tsx                      # overview + analytics summary
-│  ├─ portfolio/                    # profile, sections builder, theme, SEO
-│  ├─ projects/ (list, new, [ulid]) # editor with media manager, before/after
-│  ├─ services/ testimonials/ clients/ skills/ social/
-│  ├─ messages/
-│  └─ settings/
+│  ├─ page.tsx                      # overview + analytics summary + quick jump
+│  ├─ profile/                      # name, headline, bio, avatar, showreel
+│  ├─ projects/                     # editor with categories, cover/gallery upload, before/after
+│  ├─ services/ skills/ testimonials/ clients/ social/
+│  ├─ appearance/                   # themes, accent color, motion, starter packs
+│  ├─ sections/                     # sections builder (order, visibility, headings)
+│  ├─ messages/                     # contact inbox
+│  └─ settings/                     # SEO & metadata preview
 ├─ api/revalidate/route.ts          # on-demand ISR (checks x-revalidate-secret)
 ├─ sitemap.ts, robots.ts
 └─ not-found.tsx

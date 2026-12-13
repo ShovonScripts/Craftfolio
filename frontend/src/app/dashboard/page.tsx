@@ -1,6 +1,15 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import {
+  ArrowUpRight,
+  Briefcase,
+  FolderKanban,
+  Layers,
+  Palette,
+  Search,
+  UserCircle,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -11,6 +20,45 @@ import {
 } from '@/lib/analytics';
 import { fetchMe } from '@/lib/auth';
 import messages from '@/messages/en.json';
+
+const QUICK_LINKS = [
+  {
+    href: '/dashboard/profile',
+    title: 'Profile & Hero',
+    description: 'Edit your name, headline, bio, avatar, and showreel.',
+    icon: UserCircle,
+  },
+  {
+    href: '/dashboard/projects',
+    title: 'Projects & Media',
+    description: 'Add work, upload cover images, galleries, and before/afters.',
+    icon: FolderKanban,
+  },
+  {
+    href: '/dashboard/services',
+    title: 'Services & Pricing',
+    description: 'List your offerings, starting rates, and packages.',
+    icon: Briefcase,
+  },
+  {
+    href: '/dashboard/appearance',
+    title: 'Theme & Presets',
+    description: 'Switch themes, pick accent colors, or load starter content.',
+    icon: Palette,
+  },
+  {
+    href: '/dashboard/sections',
+    title: 'Page Sections',
+    description: 'Show, hide, reorder, and rename homepage sections.',
+    icon: Layers,
+  },
+  {
+    href: '/dashboard/settings',
+    title: 'SEO & Metadata',
+    description: 'Customize your Google search title and description.',
+    icon: Search,
+  },
+];
 
 export default function DashboardPage() {
   const [range, setRange] = useState<AnalyticsRange>('30d');
@@ -37,7 +85,7 @@ export default function DashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6">
         <div>
-          <p className="text-xs uppercase tracking-wider text-zinc-400">
+          <p className="font-mono text-xs uppercase tracking-wider text-zinc-400">
             {t.title}
           </p>
           <h1 className="mt-1 text-2xl font-semibold text-zinc-50">
@@ -52,7 +100,7 @@ export default function DashboardPage() {
               type="button"
               aria-pressed={range === r}
               onClick={() => setRange(r)}
-              className={`min-h-[40px] rounded-lg border px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+              className={`min-h-[40px] rounded-md border px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 range === r
                   ? 'border-amber-400 bg-amber-400/10 text-amber-300'
                   : 'border-zinc-800 text-zinc-400 hover:text-zinc-200'
@@ -103,6 +151,43 @@ export default function DashboardPage() {
         </div>
       )}
 
+      <div>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+          Quick Edit by Section
+        </h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {QUICK_LINKS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group flex flex-col justify-between rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 transition-colors hover:border-amber-400/50 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <Icon
+                    className="h-5 w-5 text-amber-400"
+                    aria-hidden="true"
+                  />
+                  <ArrowUpRight
+                    className="h-4 w-4 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber-300"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="mt-3">
+                  <p className="text-sm font-semibold text-zinc-100">
+                    {item.title}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                    {item.description}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-6">
         <h2 className="text-base font-semibold text-zinc-100">
           {t.topProjects}
@@ -122,7 +207,7 @@ export default function DashboardPage() {
                 >
                   {item.title}
                 </Link>
-                <span className="font-mono text-xs text-zinc-400">
+                <span className="font-mono text-xs tabular-nums text-zinc-400">
                   {item.views} {t.viewsLabel}
                 </span>
               </li>
