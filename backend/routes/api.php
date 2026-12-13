@@ -55,7 +55,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/projects/{project:ulid}', [ProjectController::class, 'destroy']);
     Route::post('/projects/{project:ulid}/media', [ProjectController::class, 'attachMedia']);
     Route::put('/projects/{project:ulid}/media/reorder', [ProjectController::class, 'reorderMedia']);
-    Route::delete('/projects/{project:ulid}/media/{mediaAsset:ulid}', [ProjectController::class, 'detachMedia']);
+    Route::delete('/projects/{project:ulid}/media/{mediaAsset:ulid}', [ProjectController::class, 'detachMedia'])
+        ->withoutScopedBindings();
 
     Route::put('/categories/reorder', [CategoryController::class, 'reorder']);
     Route::apiResource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
