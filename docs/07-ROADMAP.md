@@ -31,7 +31,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 - [x] cPanel deployment guide & build/package script (export/package for client delivery)
 
 ## Phase 2 — Wow factor
-- [ ] Themes `studio` and `neon`
+- [x] Themes `studio` and `neon`
 - [ ] Hover video previews, custom cursor, magnetic buttons, page transitions, Lenis
 - [ ] Optional direct video upload / preview loop (for environments with FFmpeg or external storage)
 - [ ] OG image auto-generation
