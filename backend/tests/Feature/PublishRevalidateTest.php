@@ -26,7 +26,7 @@ it('publishes and unpublishes portfolio and dispatches frontend revalidation job
         ->assertOk()
         ->assertJsonPath('data.is_published', false);
 
-    Queue::assertPushedTimes(RevalidateFrontend::class, 2);
+    Queue::assertPushed(RevalidateFrontend::class, 2);
 });
 
 it('calls frontend revalidate webhook with secret header', function () {
