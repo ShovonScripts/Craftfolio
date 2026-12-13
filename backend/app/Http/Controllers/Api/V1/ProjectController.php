@@ -88,7 +88,15 @@ class ProjectController extends Controller
         Gate::authorize('view', $project);
 
         return new ProjectResource(
-            $project->load(['category', 'coverMedia', 'previewMedia', 'tags', 'mediaItems.mediaAsset'])
+            $project->load([
+                'category',
+                'coverMedia',
+                'previewMedia',
+                'tags',
+                'mediaItems.mediaAsset',
+                'beforeAfterPairs.beforeMedia',
+                'beforeAfterPairs.afterMedia',
+            ])
         );
     }
 

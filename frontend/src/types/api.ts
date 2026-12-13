@@ -204,6 +204,15 @@ export interface ProjectMediaItem {
   media?: MediaAsset;
 }
 
+export interface BeforeAfterPair {
+  id: number;
+  label_before: string;
+  label_after: string;
+  position: number;
+  before_media?: MediaAsset;
+  after_media?: MediaAsset;
+}
+
 export interface Project {
   ulid: string;
   type: 'video' | 'gallery' | 'case_study';
@@ -226,6 +235,7 @@ export interface Project {
   preview?: MediaAsset | null;
   tags?: Tag[];
   media_items?: ProjectMediaItem[];
+  before_after_pairs?: BeforeAfterPair[];
   created_at: string | null;
   updated_at: string | null;
 }

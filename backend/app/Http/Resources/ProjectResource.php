@@ -33,6 +33,7 @@ class ProjectResource extends ApiResource
             'preview' => $this->whenLoaded('previewMedia', fn () => $this->previewMedia ? new MediaAssetResource($this->previewMedia) : null),
             'tags' => $this->whenLoaded('tags', fn () => TagResource::collection($this->tags)),
             'media_items' => $this->whenLoaded('mediaItems', fn () => ProjectMediaResource::collection($this->mediaItems)),
+            'before_after_pairs' => $this->whenLoaded('beforeAfterPairs', fn () => BeforeAfterPairResource::collection($this->beforeAfterPairs)),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

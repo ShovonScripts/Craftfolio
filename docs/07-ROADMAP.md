@@ -17,7 +17,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 - [x] Media service: image upload, queued variants (GD/Imagick, database queue) + blurhash, `media_assets` API
 - [x] oEmbed endpoint for YouTube/Vimeo
 - [x] Projects CRUD + categories/tags + reorder + attach media
-- [ ] Before/After pairs CRUD
+- [x] Before/After pairs CRUD
 - [ ] Sections builder API + UI
 - [ ] Services, testimonials, clients, skills, social links CRUD
 - [ ] Public API endpoints + feature tests (published-only visibility)

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BeforeAfterPairController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\MediaController;
@@ -56,6 +57,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/projects/{project:ulid}/media', [ProjectController::class, 'attachMedia']);
     Route::put('/projects/{project:ulid}/media/reorder', [ProjectController::class, 'reorderMedia']);
     Route::delete('/projects/{project:ulid}/media/{mediaAsset:ulid}', [ProjectController::class, 'detachMedia'])
+        ->withoutScopedBindings();
+    Route::post('/projects/{project:ulid}/before-after', [BeforeAfterPairController::class, 'store']);
+    Route::patch('/projects/{project:ulid}/before-after/{beforeAfterPair}', [BeforeAfterPairController::class, 'update'])
+        ->withoutScopedBindings();
+    Route::delete('/projects/{project:ulid}/before-after/{beforeAfterPair}', [BeforeAfterPairController::class, 'destroy'])
         ->withoutScopedBindings();
 
     Route::put('/categories/reorder', [CategoryController::class, 'reorder']);
