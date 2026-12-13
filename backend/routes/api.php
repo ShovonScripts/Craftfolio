@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\ProjectController;
+use App\Http\Controllers\Api\V1\PublicPortfolioController;
 use App\Http\Controllers\Api\V1\SectionController;
 use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Controllers\Api\V1\SkillController;
@@ -28,6 +29,10 @@ Route::get('/health', function () {
 Route::prefix('public')->group(function () {
     Route::get('/niches', [CatalogController::class, 'niches']);
     Route::get('/themes', [CatalogController::class, 'themes']);
+    Route::get('/portfolio', [PublicPortfolioController::class, 'show']);
+    Route::get('/portfolio/projects', [PublicPortfolioController::class, 'projects']);
+    Route::get('/portfolio/projects/{slug}', [PublicPortfolioController::class, 'project']);
+    Route::get('/sitemap', [PublicPortfolioController::class, 'sitemap']);
 });
 
 Route::prefix('auth')->middleware('throttle:auth')->group(function () {

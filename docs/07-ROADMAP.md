@@ -20,7 +20,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 - [x] Before/After pairs CRUD
 - [x] Sections builder API + UI
 - [x] Services, testimonials, clients, skills, social links CRUD
-- [ ] Public API endpoints + feature tests (published-only visibility)
+- [x] Public API endpoints + feature tests (published-only visibility)
 - [ ] Public portfolio pages at `/` & `/work`: theme `noir` complete (Hero, Showreel, Work, About, Services, Testimonials, Contact)
 - [ ] Project detail page (`/work/[slug]`) + BeforeAfterSlider + Lightbox
 - [ ] Contact form + email notification (cPanel SMTP) + spam protection

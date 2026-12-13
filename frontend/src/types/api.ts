@@ -308,3 +308,38 @@ export interface SocialLinkItem {
   url: string;
   position: number;
 }
+
+export interface PublicPortfolio {
+  ulid: string;
+  display_name: string;
+  headline: string | null;
+  bio: string | null;
+  location: string | null;
+  email_public: string | null;
+  phone_public: string | null;
+  availability: 'available' | 'busy' | 'closed';
+  showreel_url: string | null;
+  settings: Record<string, unknown>;
+  seo: Record<string, unknown>;
+  published_at: string | null;
+  niche?: Niche;
+  theme?: Theme;
+  avatar?: MediaAsset | null;
+  showreel_media?: MediaAsset | null;
+  sections: SectionItem[];
+  categories: Category[];
+  services: ServiceItem[];
+  testimonials: TestimonialItem[];
+  clients: ClientItem[];
+  skills: SkillItem[];
+  social_links: SocialLinkItem[];
+}
+
+export interface SitemapData {
+  is_published: boolean;
+  updated_at: string | null;
+  projects: Array<{
+    slug: string;
+    updated_at: string | null;
+  }>;
+}
