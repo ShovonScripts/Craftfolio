@@ -5,6 +5,7 @@ import type {
   LoginPayload,
   MeData,
   ResetPasswordPayload,
+  UpdatePasswordPayload,
 } from '@/types/api';
 
 export async function login(payload: LoginPayload): Promise<MeData> {
@@ -47,5 +48,18 @@ export async function resetPassword(
 
 export async function fetchMe(): Promise<MeData> {
   const res = await apiFetch<ApiResponse<MeData>>('/me');
+  return res.data;
+}
+
+export async function updatePassword(
+  payload: UpdatePasswordPayload,
+): Promise<{ message: string }> {
+  const res = await apiFetch<ApiResponse<{ message: string }>>(
+    '/auth/password',
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    },
+  );
   return res.data;
 }

@@ -70,6 +70,7 @@ export async function createTestimonial(payload: {
   author_name: string;
   author_role?: string | null;
   author_company?: string | null;
+  avatar_media_ulid?: string | null;
   quote: string;
   rating?: number | null;
   is_visible?: boolean;
@@ -87,6 +88,7 @@ export async function updateTestimonial(
     author_name: string;
     author_role: string | null;
     author_company: string | null;
+    avatar_media_ulid: string | null;
     quote: string;
     rating: number | null;
     is_visible: boolean;

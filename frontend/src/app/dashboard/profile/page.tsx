@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Trash2, Upload } from 'lucide-react';
+import { ExternalLink, FileText, Trash2, Upload } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
@@ -37,8 +37,12 @@ export default function DashboardProfilePage() {
   const [showreelMediaUlid, setShowreelMediaUlid] = useState<string | null>(
     null,
   );
+  const [whatsapp, setWhatsapp] = useState('');
+  const [cvUrl, setCvUrl] = useState<string | null>(null);
+  const [cvLabel, setCvLabel] = useState('Download CV');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingReel, setUploadingReel] = useState(false);
+  const [uploadingCv, setUploadingCv] = useState(false);
 
   useEffect(() => {
     if (!portfolio) return;
@@ -55,6 +59,22 @@ export default function DashboardProfilePage() {
       portfolio.avatar?.urls.md ?? portfolio.avatar?.urls.original ?? null,
     );
     setShowreelMediaUlid(portfolio.showreel_media?.ulid ?? null);
+    setWhatsapp(
+      typeof portfolio.settings?.whatsapp === 'string'
+        ? portfolio.settings.whatsapp
+        : '',
+    );
+    setCvUrl(
+      typeof portfolio.settings?.cv_url === 'string'
+        ? portfolio.settings.cv_url
+        : null,
+    );
+    setCvLabel(
+      typeof portfolio.settings?.cv_label === 'string' &&
+        portfolio.settings.cv_label
+        ? portfolio.settings.cv_label
+        : 'Download CV',
+    );
   }, [portfolio]);
 
   const saveMutation = useMutation({
@@ -70,6 +90,12 @@ export default function DashboardProfilePage() {
         bio: bio.trim() || null,
         avatar_media_ulid: avatarUlid,
         showreel_media_ulid: showreelMediaUlid,
+        settings: {
+          ...(portfolio?.settings ?? {}),
+          whatsapp: whatsapp.trim() || null,
+          cv_url: cvUrl || null,
+          cv_label: cvLabel.trim() || 'Download CV',
+        },
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['portfolio'] });
@@ -118,6 +144,24 @@ export default function DashboardProfilePage() {
       );
     } finally {
       setUploadingReel(false);
+    }
+  };
+
+  const handleCvUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingCv(true);
+    try {
+      const asset = await uploadMediaFile(file, cvLabel || 'Portfolio CV');
+      setCvUrl(asset.urls.original);
+      toast('PDF uploaded. Click Save profile to apply.', 'info');
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : 'Failed to upload PDF',
+        'error',
+      );
+    } finally {
+      setUploadingCv(false);
     }
   };
 
@@ -334,7 +378,20 @@ export default function DashboardProfilePage() {
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
+          <label htmlFor="prof-wa" className="block text-xs text-[var(--fg-muted)]">
+            WhatsApp Number (Optional, with country code)
+          </label>
+          <input
+            id="prof-wa"
+            value={whatsapp}
+            onChange={(e) => setWhatsapp(e.target.value)}
+            placeholder="+8801712345678"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          />
+        </div>
+
+        <div>
           <label htmlFor="prof-reel" className="block text-xs text-[var(--fg-muted)]">
             Showreel Embed URL (YouTube or Vimeo)
           </label>
@@ -360,6 +417,69 @@ export default function DashboardProfilePage() {
             className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           />
         </div>
+      </section>
+
+      <section className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+        <p className="text-xs font-medium uppercase tracking-wider text-[var(--fg-muted)]">
+          CV / Resume / Rate Card (Optional PDF)
+        </p>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2 sm:items-end">
+          <div>
+            <label
+              htmlFor="prof-cv-label"
+              className="block text-xs text-[var(--fg-muted)]"
+            >
+              Download Button Label
+            </label>
+            <input
+              id="prof-cv-label"
+              maxLength={60}
+              value={cvLabel}
+              onChange={(e) => setCvLabel(e.target.value)}
+              placeholder="Download CV"
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>{uploadingCv ? 'Uploading...' : 'Upload PDF'}</span>
+              <input
+                type="file"
+                accept="application/pdf"
+                onChange={handleCvUpload}
+                disabled={uploadingCv}
+                className="sr-only"
+              />
+            </label>
+            {cvUrl && (
+              <>
+                <a
+                  href={cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
+                >
+                  View PDF
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setCvUrl(null)}
+                  className="text-xs text-[var(--fg-muted)] hover:text-red-500"
+                >
+                  Remove
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+        <MediaSpecHint
+          purpose="Adds a downloadable Resume / CV / Rate Card button inside your About section."
+          dimensions="Single or multi-page A4 / Letter PDF · ≤ 5 MB recommended for instant download"
+          formats="PDF · max 50 MB"
+        />
       </section>
     </form>
   );

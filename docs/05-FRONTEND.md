@@ -17,8 +17,8 @@ app/
 │  ├─ services/ skills/ testimonials/ clients/ social/
 │  ├─ appearance/                   # themes, accent color, motion, sound settings, starter packs
 │  ├─ sections/                     # sections builder (order, visibility, headings)
-│  ├─ messages/                     # contact inbox
-│  └─ settings/                     # SEO & metadata preview
+│  ├─ messages/                     # contact inbox (filter, reply, mark read)
+│  └─ settings/                     # SEO, metadata preview & account password change
 ├─ api/revalidate/route.ts          # on-demand ISR (checks x-revalidate-secret)
 ├─ sitemap.ts, robots.ts
 └─ not-found.tsx

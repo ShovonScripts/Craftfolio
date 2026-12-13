@@ -17,6 +17,7 @@ Success: `{ "data": ... }` (+ `meta`/`links` for lists). Errors: standard Larave
 | POST | `/auth/login` | email, password (owner login only; no public registration) |
 | POST | `/auth/logout` | |
 | POST | `/auth/forgot-password`, `/auth/reset-password` | |
+| PATCH | `/auth/password` | authenticated owner password change (`current_password`, `password`, `password_confirmation`) |
 | GET | `/me` | owner + portfolio summary |
 
 ## Setup & portfolio (owner)

@@ -1,11 +1,12 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, ShieldCheck } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { DashboardPageHeader } from '@/components/dashboard/SectionShell';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
+import { updatePassword } from '@/lib/auth';
 import { fetchOwnerPortfolio, updateOwnerPortfolio } from '@/lib/portfolio';
 
 export default function DashboardSettingsPage() {
@@ -19,6 +20,9 @@ export default function DashboardSettingsPage() {
 
   const [seoTitle, setSeoTitle] = useState('');
   const [seoDescription, setSeoDescription] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   useEffect(() => {
     if (!portfolio) return;
@@ -55,9 +59,39 @@ export default function DashboardSettingsPage() {
     },
   });
 
+  const passwordMutation = useMutation({
+    mutationFn: updatePassword,
+    onSuccess: (res) => {
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      toast(res.message || 'Password updated successfully.', 'success');
+    },
+    onError: (err) => {
+      toast(
+        err instanceof Error ? err.message : 'Unable to update password',
+        'error',
+      );
+    },
+  });
+
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     saveMutation.mutate();
+  };
+
+  const handlePasswordSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!currentPassword || !newPassword) return;
+    if (newPassword !== confirmPassword) {
+      toast('New password and confirmation do not match.', 'error');
+      return;
+    }
+    passwordMutation.mutate({
+      current_password: currentPassword,
+      password: newPassword,
+      password_confirmation: confirmPassword,
+    });
   };
 
   if (isLoading) {
@@ -70,20 +104,21 @@ export default function DashboardSettingsPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <DashboardPageHeader
-        title="SEO & Metadata"
-        description="Control how your portfolio appears on Google search and social media shares."
-        action={
-          <button
-            type="submit"
-            disabled={saveMutation.isPending}
-            className="min-h-[44px] rounded-md bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60"
-          >
-            {saveMutation.isPending ? 'Saving...' : 'Save SEO'}
-          </button>
-        }
-      />
+    <div className="space-y-8">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <DashboardPageHeader
+          title="SEO & Security"
+          description="Control how your portfolio appears on Google search and manage your account password."
+          action={
+            <button
+              type="submit"
+              disabled={saveMutation.isPending}
+              className="min-h-[44px] rounded-md bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60"
+            >
+              {saveMutation.isPending ? 'Saving...' : 'Save SEO'}
+            </button>
+          }
+        />
 
       <section className="space-y-4 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
         <div>
@@ -147,6 +182,92 @@ export default function DashboardSettingsPage() {
           </p>
         </div>
       </section>
-    </form>
+      </form>
+
+      <form
+        onSubmit={handlePasswordSubmit}
+        className="space-y-4 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck
+              className="h-5 w-5 text-[var(--accent)]"
+              aria-hidden="true"
+            />
+            <div>
+              <h2 className="text-base font-semibold text-[var(--fg)]">
+                Account Security
+              </h2>
+              <p className="text-xs text-[var(--fg-muted)]">
+                Update your admin login password (minimum 8 characters).
+              </p>
+            </div>
+          </div>
+          <button
+            type="submit"
+            disabled={passwordMutation.isPending}
+            className="min-h-[40px] rounded-md bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-fg)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60"
+          >
+            {passwordMutation.isPending ? 'Updating...' : 'Update password'}
+          </button>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label
+              htmlFor="sec-curr"
+              className="block text-xs text-[var(--fg-muted)]"
+            >
+              Current Password
+            </label>
+            <input
+              id="sec-curr"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="sec-new"
+              className="block text-xs text-[var(--fg-muted)]"
+            >
+              New Password
+            </label>
+            <input
+              id="sec-new"
+              type="password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="sec-confirm"
+              className="block text-xs text-[var(--fg-muted)]"
+            >
+              Confirm New Password
+            </label>
+            <input
+              id="sec-confirm"
+              type="password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            />
+          </div>
+        </div>
+      </form>
+    </div>
   );
 }

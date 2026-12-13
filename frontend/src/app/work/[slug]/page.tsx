@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,11 +9,13 @@ import { ThemeProvider } from '@/components/portfolio/layout/ThemeProvider';
 import { AnalyticsBeacon } from '@/components/portfolio/AnalyticsBeacon';
 import { BeforeAfterSlider } from '@/components/portfolio/project/BeforeAfterSlider';
 import { GalleryMasonry } from '@/components/portfolio/project/GalleryMasonry';
+import { ShareProjectButton } from '@/components/portfolio/project/ShareProjectButton';
 import { VideoPlayer } from '@/components/portfolio/project/VideoPlayer';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
   fetchPublicPortfolio,
   fetchPublicProject,
+  fetchPublicProjects,
 } from '@/lib/public-portfolio';
 import messages from '@/messages/en.json';
 import type { Project, PublicPortfolio } from '@/types/api';
@@ -78,12 +81,17 @@ export default async function ProjectDetailPage({
 
   let portfolio: PublicPortfolio | null = null;
   let project: Project | null = null;
+  let allProjects: Project[] = [];
 
   try {
-    [portfolio, project] = await Promise.all([
+    const [portfolioRes, projectRes, projectsListRes] = await Promise.all([
       fetchPublicPortfolio(),
       fetchPublicProject(slug),
+      fetchPublicProjects({ per_page: 50 }),
     ]);
+    portfolio = portfolioRes;
+    project = projectRes;
+    allProjects = projectsListRes.data;
   } catch {
     portfolio = null;
     project = null;
@@ -92,6 +100,14 @@ export default async function ProjectDetailPage({
   if (!portfolio || !project) {
     notFound();
   }
+
+  const currentIdx = allProjects.findIndex((p) => p.slug === project.slug);
+  const prevProject =
+    currentIdx > 0 ? allProjects[currentIdx - 1] : null;
+  const nextProject =
+    currentIdx >= 0 && currentIdx < allProjects.length - 1
+      ? allProjects[currentIdx + 1]
+      : null;
 
   const coverUrl =
     project.cover?.urls.lg ??
@@ -136,12 +152,25 @@ export default async function ProjectDetailPage({
         tabIndex={-1}
         className="mx-auto max-w-[1440px] px-4 py-12 focus:outline-none sm:px-6 sm:py-16 lg:px-8"
       >
-        <Link
-          href="/work"
-          className="inline-flex min-h-[44px] items-center rounded-md text-sm font-medium text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-        >
-          ← {t.backToWork}
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link
+            href="/work"
+            className="inline-flex min-h-[44px] items-center rounded-md text-sm font-medium text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            ← {t.backToWork}
+          </Link>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ShareProjectButton title={project.title} />
+            <Link
+              href={`/?subject=${encodeURIComponent(`Similar project: ${project.title}`)}#contact`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-fg)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <span>{t.projectHireCta}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
 
         <header className="mt-6 border-b border-[var(--border)] pb-8">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[var(--accent)]">
@@ -251,6 +280,66 @@ export default async function ProjectDetailPage({
             </h2>
             <GalleryMasonry items={mediaItems} />
           </section>
+        )}
+
+        <section className="mt-16 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div>
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-[var(--fg)] sm:text-3xl">
+                {t.projectHireTitle}
+              </h2>
+              <p className="mt-1.5 text-sm text-[var(--fg-muted)]">
+                {t.projectHireSubtitle}
+              </p>
+            </div>
+            <Link
+              href={`/?subject=${encodeURIComponent(`Similar project: ${project.title}`)}#contact`}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <span>{t.projectHireCta}</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
+        {(prevProject || nextProject) && (
+          <nav
+            aria-label="Project pagination"
+            className="mt-10 grid gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+          >
+            <div>
+              {prevProject && (
+                <Link
+                  href={`/work/${prevProject.slug}`}
+                  className="group flex h-full flex-col justify-between rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)] group-hover:text-[var(--accent)]">
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t.previousProject}
+                  </span>
+                  <span className="font-display mt-2 text-lg font-semibold text-[var(--fg)]">
+                    {prevProject.title}
+                  </span>
+                </Link>
+              )}
+            </div>
+            <div>
+              {nextProject && (
+                <Link
+                  href={`/work/${nextProject.slug}`}
+                  className="group flex h-full flex-col items-end justify-between rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5 text-right transition-colors hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)] group-hover:text-[var(--accent)]">
+                    {t.nextProject}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span className="font-display mt-2 text-lg font-semibold text-[var(--fg)]">
+                    {nextProject.title}
+                  </span>
+                </Link>
+              )}
+            </div>
+          </nav>
         )}
       </main>
       <Footer portfolio={portfolio} />

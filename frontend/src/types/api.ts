@@ -70,6 +70,12 @@ export interface ResetPasswordPayload {
   password_confirmation: string;
 }
 
+export interface UpdatePasswordPayload {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
 export interface Niche {
   key: string;
   label: string;

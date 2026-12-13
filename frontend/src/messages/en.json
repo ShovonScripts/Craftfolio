@@ -188,7 +188,19 @@
     "serviceInquire": "Inquire",
     "backToTop": "Back to top",
     "craftedByPrefix": "Crafted by",
-    "craftedByJoin": "with"
+    "craftedByJoin": "with",
+    "searchProjectsPlaceholder": "Search projects by title, client, or tool...",
+    "previousProject": "Previous project",
+    "nextProject": "Next project",
+    "shareProject": "Copy link",
+    "linkCopied": "Link copied",
+    "projectHireTitle": "Need something similar?",
+    "projectHireSubtitle": "Available for select commissions, edits, and creative direction.",
+    "projectHireCta": "Start a conversation",
+    "copyEmail": "Copy email",
+    "emailCopied": "Copied",
+    "whatsappCta": "WhatsApp",
+    "downloadCv": "Download CV"
   },
   "install": {
     "eyebrow": "CraftFolio Installer",

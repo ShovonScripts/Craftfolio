@@ -44,6 +44,9 @@ class UpdatePortfolioRequest extends FormRequest
             ],
             'settings' => ['sometimes', 'array'],
             'settings.sound_profile' => ['sometimes', 'string', Rule::in(['off', 'drop', 'tactile'])],
+            'settings.cv_url' => ['nullable', 'url', 'max:500'],
+            'settings.cv_label' => ['nullable', 'string', 'max:60'],
+            'settings.whatsapp' => ['nullable', 'string', 'max:30'],
             'seo' => ['sometimes', 'array'],
         ];
     }

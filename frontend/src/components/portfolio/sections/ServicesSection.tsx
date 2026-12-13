@@ -78,7 +78,7 @@ export function ServicesSection({
                   <span />
                 )}
                 <Link
-                  href="/#contact"
+                  href={`/?subject=${encodeURIComponent(`Inquiry: ${service.title}`)}#contact`}
                   className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[var(--accent)] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   <span>{messages.portfolio.serviceInquire}</span>

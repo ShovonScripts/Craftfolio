@@ -1,7 +1,8 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Mail, Trash2 } from 'lucide-react';
+import { Mail, Reply, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -12,6 +13,7 @@ export default function DashboardMessagesPage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const t = messages.dashboard;
+  const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
   const { data, isLoading } = useQuery({
     queryKey: ['messages'],
@@ -36,15 +38,52 @@ export default function DashboardMessagesPage() {
     },
   });
 
-  const items = data?.data ?? [];
+  const items = useMemo(() => {
+    const all = data?.data ?? [];
+    return filter === 'unread' ? all.filter((m) => !m.is_read) : all;
+  }, [data?.data, filter]);
+
+  const unreadCount = useMemo(
+    () => (data?.data ?? []).filter((m) => !m.is_read).length,
+    [data?.data],
+  );
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[var(--border)] pb-6">
-        <h1 className="font-display text-2xl font-semibold text-[var(--fg)] sm:text-3xl">
-          {t.messagesTitle}
-        </h1>
-        <p className="mt-1 text-sm text-[var(--fg-muted)]">{t.messagesSubtitle}</p>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-6">
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-[var(--fg)] sm:text-3xl">
+            {t.messagesTitle}
+          </h1>
+          <p className="mt-1 text-sm text-[var(--fg-muted)]">{t.messagesSubtitle}</p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={filter === 'all'}
+            onClick={() => setFilter('all')}
+            className={`min-h-[40px] rounded-md border px-3.5 text-xs font-medium transition-colors ${
+              filter === 'all'
+                ? 'border-[var(--accent)] bg-[var(--accent)]/12 text-[var(--accent)]'
+                : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
+            }`}
+          >
+            All ({data?.data?.length ?? 0})
+          </button>
+          <button
+            type="button"
+            aria-pressed={filter === 'unread'}
+            onClick={() => setFilter('unread')}
+            className={`min-h-[40px] rounded-md border px-3.5 text-xs font-medium transition-colors ${
+              filter === 'unread'
+                ? 'border-[var(--accent)] bg-[var(--accent)]/12 text-[var(--accent)]'
+                : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
+            }`}
+          >
+            Unread ({unreadCount})
+          </button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -85,6 +124,15 @@ export default function DashboardMessagesPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
+                  <a
+                    href={`mailto:${msg.email}?subject=${encodeURIComponent(
+                      msg.subject ? `Re: ${msg.subject}` : 'Regarding your project inquiry',
+                    )}`}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-3 text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent)]/20"
+                  >
+                    <Reply className="h-3.5 w-3.5" aria-hidden="true" />
+                    Reply
+                  </a>
                   <button
                     type="button"
                     onClick={() =>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { Check, Copy, MessageCircle, Phone } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import { apiFetch } from '@/lib/api';
 import { notifySuccessSound } from '@/lib/sound';
@@ -43,6 +44,56 @@ export function ContactSection({
   const [errors, setErrors] = useState<ContactErrors>({});
   const [isPending, setIsPending] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
+
+  const whatsappRaw =
+    typeof portfolio.settings?.whatsapp === 'string'
+      ? portfolio.settings.whatsapp.trim()
+      : '';
+  const whatsappDigits = whatsappRaw.replace(/[^\d]/g, '');
+
+  useEffect(() => {
+    const syncFromSearch = (searchStr: string) => {
+      const param = new URLSearchParams(searchStr).get('subject');
+      if (param && param.trim()) {
+        setSubject(param.trim().slice(0, 200));
+      }
+    };
+
+    syncFromSearch(window.location.search);
+
+    const onPopState = () => syncFromSearch(window.location.search);
+    const onLinkClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest('a[href*="subject="]');
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      try {
+        const parsed = new URL(anchor.href, window.location.origin);
+        syncFromSearch(parsed.search);
+      } catch {
+        // Ignore malformed URL
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    document.addEventListener('click', onLinkClick);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      document.removeEventListener('click', onLinkClick);
+    };
+  }, []);
+
+  const handleCopyEmail = async () => {
+    if (!portfolio.email_public) return;
+    try {
+      await navigator.clipboard.writeText(portfolio.email_public);
+      setEmailCopied(true);
+      setTimeout(() => setEmailCopied(false), 2000);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -114,14 +165,51 @@ export function ContactSection({
           <p className="mt-4 text-base text-[var(--fg-muted)]">{subheading}</p>
 
           {portfolio.email_public && (
-            <p className="mt-6 text-sm text-[var(--fg)]">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 text-sm text-[var(--fg)]">
               <a
                 href={`mailto:${portfolio.email_public}`}
                 className="inline-flex min-h-[44px] items-center rounded-md underline decoration-[var(--accent)] underline-offset-4 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 {portfolio.email_public}
               </a>
-            </p>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                {emailCopied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 text-[var(--fg-muted)]" aria-hidden="true" />
+                )}
+                <span>{emailCopied ? t.emailCopied : t.copyEmail}</span>
+              </button>
+            </div>
+          )}
+
+          {(whatsappDigits.length >= 6 || portfolio.phone_public) && (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {whatsappDigits.length >= 6 && (
+                <a
+                  href={`https://wa.me/${whatsappDigits}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-emerald-500/40 bg-emerald-500/10 px-4 text-xs font-semibold text-emerald-500 transition-colors hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.whatsappCta}</span>
+                </a>
+              )}
+              {portfolio.phone_public && (
+                <a
+                  href={`tel:${portfolio.phone_public.replace(/\s+/g, '')}`}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-elevated)] px-4 text-xs font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <Phone className="h-3.5 w-3.5 text-[var(--fg-muted)]" aria-hidden="true" />
+                  <span>{portfolio.phone_public}</span>
+                </a>
+              )}
+            </div>
           )}
         </ScrollReveal>
 

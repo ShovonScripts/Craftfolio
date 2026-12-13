@@ -1,3 +1,4 @@
+import { FileDown } from 'lucide-react';
 import Image from 'next/image';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import messages from '@/messages/en.json';
@@ -17,6 +18,15 @@ export function AboutSection({
 
   const avatarUrl =
     portfolio.avatar?.urls.md ?? portfolio.avatar?.urls.original;
+  const cvUrl =
+    typeof portfolio.settings?.cv_url === 'string' && portfolio.settings.cv_url
+      ? portfolio.settings.cv_url
+      : null;
+  const cvLabel =
+    typeof portfolio.settings?.cv_label === 'string' &&
+    portfolio.settings.cv_label
+      ? portfolio.settings.cv_label
+      : messages.portfolio.downloadCv;
 
   const groupedSkills = portfolio.skills.reduce<Record<string, SkillItem[]>>(
     (acc, skill) => {
@@ -54,6 +64,19 @@ export function AboutSection({
                 sizes="224px"
                 className="object-cover"
               />
+            </div>
+          )}
+          {cvUrl && (
+            <div className="mt-6">
+              <a
+                href={cvUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-elevated)] px-5 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                <FileDown className="h-4 w-4" aria-hidden="true" />
+                <span>{cvLabel}</span>
+              </a>
             </div>
           )}
         </ScrollReveal>

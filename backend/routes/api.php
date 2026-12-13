@@ -69,6 +69,8 @@ Route::prefix('auth')->middleware('throttle:auth')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::patch('/auth/password', [AuthController::class, 'updatePassword'])
+        ->middleware('throttle:auth');
     Route::get('/me', [AuthController::class, 'me']);
 
     Route::get('/portfolio', [PortfolioController::class, 'show']);

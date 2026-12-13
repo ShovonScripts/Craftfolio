@@ -85,3 +85,27 @@ it('does not expose a public registration endpoint', function () {
         'password' => 'password123',
     ])->assertNotFound();
 });
+
+it('allows authenticated owner to change password with valid current password', function () {
+    $this->seed(DatabaseSeeder::class);
+    $user = User::firstOrFail();
+
+    $this->actingAs($user, 'web')
+        ->patchJson('/api/v1/auth/password', [
+            'current_password' => 'wrong-pass',
+            'password' => 'updated-secret-99',
+            'password_confirmation' => 'updated-secret-99',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['current_password']);
+
+    $this->actingAs($user, 'web')
+        ->patchJson('/api/v1/auth/password', [
+            'current_password' => 'password',
+            'password' => 'updated-secret-99',
+            'password_confirmation' => 'updated-secret-99',
+        ])
+        ->assertOk();
+
+    expect(Hash::check('updated-secret-99', $user->fresh()->password))->toBeTrue();
+});

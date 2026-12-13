@@ -7,12 +7,16 @@ import {
   MessageSquareQuote,
   Pencil,
   Plus,
+  Star,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import Image from 'next/image';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   DashboardPageHeader,
+  MediaSpecHint,
   ReorderButtons,
 } from '@/components/dashboard/SectionShell';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -25,6 +29,7 @@ import {
   reorderTestimonials,
   updateTestimonial,
 } from '@/lib/content';
+import { uploadMediaFile } from '@/lib/media';
 import type { TestimonialItem } from '@/types/api';
 
 interface TestimonialForm {
@@ -32,6 +37,9 @@ interface TestimonialForm {
   author_name: string;
   author_role: string;
   author_company: string;
+  avatar_media_ulid: string | null;
+  avatar_preview: string | null;
+  rating: number;
   quote: string;
   is_visible: boolean;
 }
@@ -41,6 +49,9 @@ const EMPTY_FORM: TestimonialForm = {
   author_name: '',
   author_role: '',
   author_company: '',
+  avatar_media_ulid: null,
+  avatar_preview: null,
+  rating: 5,
   quote: '',
   is_visible: true,
 };
@@ -50,6 +61,7 @@ export default function DashboardTestimonialsPage() {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<TestimonialForm>(EMPTY_FORM);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   const { data: items = [], isLoading } = useQuery({
     queryKey: ['testimonials'],
@@ -62,8 +74,9 @@ export default function DashboardTestimonialsPage() {
         author_name: state.author_name.trim(),
         author_role: state.author_role.trim() || null,
         author_company: state.author_company.trim() || null,
+        avatar_media_ulid: state.avatar_media_ulid,
         quote: state.quote.trim(),
-        rating: 5,
+        rating: state.rating,
         is_visible: state.is_visible,
       };
       return state.id
@@ -117,12 +130,44 @@ export default function DashboardTestimonialsPage() {
     reorderMutation.mutate(next.map((item) => item.id));
   };
 
+  const handleAvatarUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const asset = await uploadMediaFile(
+        file,
+        form.author_name || 'Testimonial avatar',
+      );
+      setForm((prev) => ({
+        ...prev,
+        avatar_media_ulid: asset.ulid,
+        avatar_preview: asset.urls.thumb ?? asset.urls.md ?? asset.urls.original,
+      }));
+      toast('Client photo uploaded.', 'info');
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : 'Failed to upload client photo',
+        'error',
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   const openEdit = (item: TestimonialItem) => {
     setForm({
       id: item.id,
       author_name: item.author_name,
       author_role: item.author_role ?? '',
       author_company: item.author_company ?? '',
+      avatar_media_ulid: item.avatar?.ulid ?? null,
+      avatar_preview:
+        item.avatar?.urls.thumb ??
+        item.avatar?.urls.md ??
+        item.avatar?.urls.original ??
+        null,
+      rating: item.rating ?? 5,
       quote: item.quote,
       is_visible: item.is_visible,
     });
@@ -227,6 +272,80 @@ export default function DashboardTestimonialsPage() {
                 value={form.quote}
                 onChange={(e) => setForm({ ...form, quote: e.target.value })}
                 className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              />
+            </div>
+
+            <div>
+              <p className="block text-xs text-[var(--fg-muted)]">Star Rating</p>
+              <div className="mt-1.5 flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    aria-label={`${star} stars`}
+                    onClick={() => setForm({ ...form, rating: star })}
+                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)]/60"
+                  >
+                    <Star
+                      className={`h-4 w-4 ${
+                        star <= form.rating
+                          ? 'fill-[var(--accent)] text-[var(--accent)]'
+                          : 'text-[var(--fg-muted)]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="sm:col-span-2">
+              <p className="block text-xs text-[var(--fg-muted)]">
+                Client Photo (Optional)
+              </p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                {form.avatar_preview && (
+                  <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--border)]">
+                    <Image
+                      src={form.avatar_preview}
+                      alt={form.author_name || 'Client avatar'}
+                      fill
+                      sizes="40px"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{uploadingAvatar ? 'Uploading...' : 'Upload photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={handleAvatarUpload}
+                    disabled={uploadingAvatar}
+                    className="sr-only"
+                  />
+                </label>
+                {form.avatar_media_ulid && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        avatar_media_ulid: null,
+                        avatar_preview: null,
+                      }))
+                    }
+                    className="text-xs text-[var(--fg-muted)] hover:text-red-500"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              <MediaSpecHint
+                purpose="Displayed beside the client's name in your Testimonials section."
+                dimensions="1:1 square · min 200 × 200 px"
+                formats="JPG, PNG, WebP, GIF · max 50 MB"
               />
             </div>
           </div>

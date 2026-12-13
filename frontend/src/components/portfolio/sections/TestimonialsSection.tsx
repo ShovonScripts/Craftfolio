@@ -1,3 +1,5 @@
+import { Star } from 'lucide-react';
+import Image from 'next/image';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import messages from '@/messages/en.json';
 import type { PublicPortfolio, SectionItem } from '@/types/api';
@@ -38,28 +40,66 @@ export function TestimonialsSection({
               className="flex flex-col justify-between rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-7"
             >
               <div>
-                <span
-                  aria-hidden="true"
-                  className="font-display block text-4xl leading-none text-[var(--accent)]"
-                >
-                  “
-                </span>
+                <div className="flex items-center justify-between gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="font-display block text-4xl leading-none text-[var(--accent)]"
+                  >
+                    “
+                  </span>
+                  {item.rating !== null && item.rating > 0 && (
+                    <div
+                      className="flex items-center gap-0.5"
+                      aria-label={`${item.rating} out of 5 stars`}
+                    >
+                      {Array.from({ length: Math.min(5, item.rating) }).map(
+                        (_, starIdx) => (
+                          <Star
+                            key={starIdx}
+                            className="h-3.5 w-3.5 fill-[var(--accent)] text-[var(--accent)]"
+                            aria-hidden="true"
+                          />
+                        ),
+                      )}
+                    </div>
+                  )}
+                </div>
                 <blockquote className="mt-2 text-base leading-relaxed text-[var(--fg)] sm:text-lg">
                   {item.quote}
                 </blockquote>
               </div>
 
-              <div className="mt-6 border-t border-[var(--border)] pt-4">
-                <p className="text-sm font-semibold text-[var(--fg)]">
-                  {item.author_name}
-                </p>
-                {(item.author_role || item.author_company) && (
-                  <p className="mt-0.5 font-mono text-xs text-[var(--fg-muted)]">
-                    {[item.author_role, item.author_company]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
+              <div className="mt-6 flex items-center gap-3 border-t border-[var(--border)] pt-4">
+                {(item.avatar?.urls.thumb ??
+                  item.avatar?.urls.md ??
+                  item.avatar?.urls.original) && (
+                  <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--border)]">
+                    <Image
+                      src={
+                        item.avatar?.urls.thumb ??
+                        item.avatar?.urls.md ??
+                        item.avatar?.urls.original ??
+                        ''
+                      }
+                      alt={item.author_name}
+                      fill
+                      sizes="40px"
+                      className="object-cover"
+                    />
+                  </div>
                 )}
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[var(--fg)]">
+                    {item.author_name}
+                  </p>
+                  {(item.author_role || item.author_company) && (
+                    <p className="mt-0.5 truncate font-mono text-xs text-[var(--fg-muted)]">
+                      {[item.author_role, item.author_company]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  )}
+                </div>
               </div>
             </ScrollReveal>
           ))}
