@@ -183,3 +183,71 @@ export interface OEmbedResult {
   title: string | null;
   embed_url: string;
 }
+
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  position: number;
+}
+
+export interface Tag {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export interface ProjectMediaItem {
+  id: number;
+  position: number;
+  caption: string | null;
+  media?: MediaAsset;
+}
+
+export interface Project {
+  ulid: string;
+  type: 'video' | 'gallery' | 'case_study';
+  title: string;
+  slug: string;
+  summary: string | null;
+  description: string | null;
+  client_name: string | null;
+  role: string | null;
+  year: number | null;
+  tools: string[];
+  video_provider: 'youtube' | 'vimeo' | 'upload' | null;
+  video_url: string | null;
+  is_featured: boolean;
+  is_published: boolean;
+  position: number;
+  views_count: number;
+  category?: Category | null;
+  cover?: MediaAsset | null;
+  preview?: MediaAsset | null;
+  tags?: Tag[];
+  media_items?: ProjectMediaItem[];
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface CreateProjectPayload {
+  type: 'video' | 'gallery' | 'case_study';
+  title: string;
+  slug?: string;
+  category_id?: number | null;
+  summary?: string | null;
+  description?: string | null;
+  client_name?: string | null;
+  role?: string | null;
+  year?: number | null;
+  tools?: string[];
+  video_provider?: 'youtube' | 'vimeo' | 'upload' | null;
+  video_url?: string | null;
+  cover_media_ulid?: string | null;
+  preview_media_ulid?: string | null;
+  tag_ids?: number[];
+  is_featured?: boolean;
+  is_published?: boolean;
+}
+
+export type UpdateProjectPayload = Partial<CreateProjectPayload>;
