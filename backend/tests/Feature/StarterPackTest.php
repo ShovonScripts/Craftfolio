@@ -16,7 +16,7 @@ it('lists available niche starter packs and applies a pack to owner portfolio', 
     $this->actingAs($user, 'web')
         ->getJson('/api/v1/portfolio/presets')
         ->assertOk()
-        ->assertJsonCount(2, 'data')
+        ->assertJsonCount(6, 'data')
         ->assertJsonPath('data.0.key', 'video_editor');
 
     $this->actingAs($user, 'web')
@@ -86,3 +86,23 @@ it('seeds starter pack via craftfolio:setup --with-starter-pack', function () {
     expect($portfolio->projects()->count())->toBe(3)
         ->and($portfolio->skills()->count())->toBe(5);
 });
+
+it('provisions new niches added via seeders and config with starter packs', function (string $nicheKey, string $expectedSlug) {
+    $this->artisan('craftfolio:setup', [
+        '--name' => 'Creative Studio',
+        '--email' => "{$nicheKey}@example.com",
+        '--password' => 'SecretPass123!',
+        '--niche' => $nicheKey,
+        '--theme' => 'noir',
+        '--with-starter-pack' => true,
+    ])->assertSuccessful();
+
+    $portfolio = Portfolio::with(['niche', 'projects'])->firstOrFail();
+    expect($portfolio->niche->key)->toBe($nicheKey)
+        ->and($portfolio->projects->pluck('slug')->all())->toContain($expectedSlug);
+})->with([
+    'photographer' => ['photographer', 'solstice-autumn-lookbook'],
+    'motion_designer' => ['motion_designer', 'pulse-os-keynote-film'],
+    'ui_ux_designer' => ['ui_ux_designer', 'ledgerly-treasury-redesign'],
+    '3d_artist' => ['3d_artist', 'chrono-titanium-lookdev'],
+]);

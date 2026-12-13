@@ -124,6 +124,6 @@ Index: `(portfolio_id, is_published, position)`.
 Indexes: `(portfolio_id, type, created_at)`. Aggregate nightly into `analytics_daily` (portfolio_id, date, type, count) later.
 
 ## Seed data (required)
-- niches: `video_editor`, `graphic_designer` with default sections & project types
+- niches: `video_editor`, `graphic_designer`, `photographer`, `motion_designer`, `ui_ux_designer`, `3d_artist` with default sections & project types
 - themes: `noir`, `studio`, `neon`
 - owner user + starter portfolio (configurable via `craftfolio:setup` or `.env` seed values for each buyer)

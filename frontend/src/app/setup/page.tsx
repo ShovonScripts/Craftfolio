@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Film, Palette } from 'lucide-react';
+import { Box, Camera, Check, Film, LayoutGrid, Palette, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -191,7 +191,18 @@ export default function SetupWizardPage() {
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {niches.map((niche) => {
                   const selected = selectedNiche === niche.key;
-                  const Icon = niche.key === 'video_editor' ? Film : Palette;
+                  const iconMap = {
+                    film: Film,
+                    palette: Palette,
+                    camera: Camera,
+                    sparkles: Sparkles,
+                    layout: LayoutGrid,
+                    box: Box,
+                  } as const;
+                  const Icon =
+                    (niche.icon && niche.icon in iconMap
+                      ? iconMap[niche.icon as keyof typeof iconMap]
+                      : null) ?? Palette;
                   return (
                     <button
                       key={niche.key}

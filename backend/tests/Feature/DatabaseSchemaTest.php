@@ -29,7 +29,7 @@ uses(RefreshDatabase::class);
 it('seeds niches, themes, and starter owner portfolio', function () {
     $this->seed(DatabaseSeeder::class);
 
-    expect(Niche::count())->toBe(2)
+    expect(Niche::count())->toBe(6)
         ->and(Theme::count())->toBe(3)
         ->and(User::count())->toBe(1)
         ->and(Portfolio::count())->toBe(1);

@@ -12,7 +12,7 @@ it('exposes public niches and active themes', function () {
 
     $this->getJson('/api/v1/public/niches')
         ->assertOk()
-        ->assertJsonCount(2, 'data');
+        ->assertJsonCount(6, 'data');
 
     $this->getJson('/api/v1/public/themes')
         ->assertOk()

@@ -42,7 +42,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 - [x] Portfolio preset templates / starter content packs per niche
 
 ## Phase 4 — New niches
-- [ ] Add niches via seeders + config (photographer, motion designer, UI/UX, 3D artist) — no core refactor allowed; if refactor is required, document why
+- [x] Add niches via seeders + config (photographer, motion designer, UI/UX, 3D artist) — no core refactor allowed; if refactor is required, document why
 
 ## Open questions for the human
 1. Final product name

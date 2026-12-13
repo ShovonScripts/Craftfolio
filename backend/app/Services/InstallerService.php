@@ -431,6 +431,16 @@ class InstallerService
      */
     private function fallbackNiches(): array
     {
+        /** @var array<int, array<string, mixed>> $configured */
+        $configured = Config::get('craftfolio_niches', []);
+        if ($configured !== []) {
+            return array_map(fn (array $item) => [
+                'key' => (string) $item['key'],
+                'label' => (string) $item['label'],
+                'icon' => isset($item['icon']) ? (string) $item['icon'] : null,
+            ], $configured);
+        }
+
         return [
             ['key' => 'video_editor', 'label' => 'Video Editor', 'icon' => 'film'],
             ['key' => 'graphic_designer', 'label' => 'Graphic Designer', 'icon' => 'palette'],

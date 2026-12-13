@@ -109,10 +109,11 @@ class ProvisionPortfolioAction
 
     private function defaultHeadlineForNiche(string $nicheKey): string
     {
-        return match ($nicheKey) {
-            'video_editor' => 'Cinematic Video Editor & Colorist',
-            'graphic_designer' => 'Brand & Visual Designer',
-            default => 'Creative Portfolio',
-        };
+        $presetHeadline = config("craftfolio_presets.{$nicheKey}.headline");
+        if (is_string($presetHeadline) && $presetHeadline !== '') {
+            return $presetHeadline;
+        }
+
+        return 'Creative Portfolio';
     }
 }
