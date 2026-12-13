@@ -118,6 +118,13 @@
     "unpublishedTitle": "Portfolio is not published yet",
     "unpublishedBody": "Sign in or run the setup wizard to configure and publish your CraftFolio site.",
     "signInCta": "Sign in",
-    "setupCta": "Open setup wizard"
+    "setupCta": "Open setup wizard",
+    "backToWork": "All projects",
+    "clientLabel": "Client",
+    "roleLabel": "Role",
+    "yearLabel": "Year",
+    "toolsLabel": "Tools",
+    "beforeAfterTitle": "Before & After",
+    "galleryTitle": "Gallery"
   }
 }
