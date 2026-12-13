@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
+use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,4 +33,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/portfolio', [PortfolioController::class, 'show']);
     Route::post('/portfolio', [PortfolioController::class, 'store']);
     Route::patch('/portfolio', [PortfolioController::class, 'update']);
+
+    Route::prefix('media')->group(function () {
+        Route::middleware('throttle:uploads')->group(function () {
+            Route::post('/uploads/sign', [MediaController::class, 'sign']);
+            Route::post('/', [MediaController::class, 'store']);
+        });
+        Route::get('/{mediaAsset:ulid}', [MediaController::class, 'show']);
+        Route::delete('/{mediaAsset:ulid}', [MediaController::class, 'destroy']);
+    });
 });

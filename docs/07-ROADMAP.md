@@ -14,7 +14,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 - [x] Client provisioning command (`php artisan craftfolio:setup`) to configure buyer name, email, password, niche & theme
 - [x] Owner auth endpoints + login / forgot-password UI (no public registration)
 - [x] Initial setup / profile wizard (`/setup`)
-- [ ] Media service: image upload, queued variants (GD/Imagick, database queue) + blurhash, `media_assets` API
+- [x] Media service: image upload, queued variants (GD/Imagick, database queue) + blurhash, `media_assets` API
 - [ ] oEmbed endpoint for YouTube/Vimeo
 - [ ] Projects CRUD + categories/tags + reorder + attach media
 - [ ] Before/After pairs CRUD

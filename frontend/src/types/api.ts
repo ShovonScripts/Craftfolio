@@ -149,3 +149,30 @@ export interface UpdatePortfolioPayload {
   settings?: Record<string, unknown>;
   seo?: Record<string, unknown>;
 }
+
+export interface MediaAsset {
+  ulid: string;
+  kind: 'image' | 'video' | 'file';
+  status: 'pending' | 'processing' | 'ready' | 'failed';
+  alt_text: string | null;
+  width: number | null;
+  height: number | null;
+  duration_sec: number | null;
+  blurhash: string | null;
+  original_name: string;
+  mime: string;
+  size_bytes: number;
+  urls: {
+    original: string;
+    thumb?: string;
+    md?: string;
+    lg?: string;
+  };
+}
+
+export interface MediaUploadSign {
+  mode: 'local' | 's3';
+  method: 'POST' | 'PUT';
+  upload_url: string;
+  disk: string;
+}
