@@ -1,5 +1,6 @@
 import { ArrowDownRight } from 'lucide-react';
 import Link from 'next/link';
+import { MagneticButton } from '@/components/motion/MagneticButton';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import messages from '@/messages/en.json';
 import type { PublicPortfolio, SectionItem } from '@/types/api';
@@ -68,13 +69,15 @@ export function HeroSection({ portfolio, section }: SectionProps) {
           )}
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link
-              href="/work"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-            >
-              {t.heroCtaPrimary}
-              <ArrowDownRight className="h-4 w-4" />
-            </Link>
+            <MagneticButton>
+              <Link
+                href="/work"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                {t.heroCtaPrimary}
+                <ArrowDownRight className="h-4 w-4" />
+              </Link>
+            </MagneticButton>
             <Link
               href="/#contact"
               className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-6 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"

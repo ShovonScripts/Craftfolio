@@ -1,17 +1,43 @@
+'use client';
+
 import { Film, Image as ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRef, useState } from 'react';
 import type { Project } from '@/types/api';
 
 export function ProjectCard({ project }: { project: Project }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hovering, setHovering] = useState(false);
+
   const coverUrl =
     project.cover?.urls.lg ??
     project.cover?.urls.md ??
     project.cover?.urls.original;
+  const previewUrl = project.preview?.urls.original;
+
+  const handleMouseEnter = () => {
+    if (!previewUrl) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return;
+    }
+    setHovering(true);
+    void videoRef.current?.play().catch(() => {});
+  };
+
+  const handleMouseLeave = () => {
+    setHovering(false);
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+  };
 
   return (
     <Link
       href={`/work/${project.slug}`}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       className="group block overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] transition-transform duration-300 ease-[var(--ease-out)] hover:scale-[1.02] hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-zinc-900">
@@ -32,6 +58,22 @@ export function ProjectCard({ project }: { project: Project }) {
             )}
           </div>
         )}
+
+        {previewUrl && (
+          <video
+            ref={videoRef}
+            muted
+            loop
+            playsInline
+            preload="none"
+            src={previewUrl}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
+              hovering ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
+
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-60 transition-opacity group-hover:opacity-80" />
         <div className="absolute bottom-3 left-3 flex items-center gap-2">
           {project.category && (
@@ -51,7 +93,7 @@ export function ProjectCard({ project }: { project: Project }) {
             {project.title}
           </h3>
           {project.year && (
-            <span className="text-xs font-mono text-[var(--fg-muted)]">
+            <span className="font-mono text-xs text-[var(--fg-muted)]">
               {project.year}
             </span>
           )}

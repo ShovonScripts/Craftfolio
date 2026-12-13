@@ -2,6 +2,9 @@
 
 import { MotionConfig } from 'framer-motion';
 import type { CSSProperties, ReactNode } from 'react';
+import { CustomCursor } from '@/components/motion/CustomCursor';
+import { PageTransition } from '@/components/motion/PageTransition';
+import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import type { PublicPortfolio } from '@/types/api';
 
 interface ThemeProviderProps {
@@ -36,11 +39,11 @@ export function ThemeProvider({ portfolio, children }: ThemeProviderProps) {
     typeof portfolio.settings?.accent === 'string'
       ? portfolio.settings.accent
       : undefined;
-  const motionLevel =
+  const isReducedMotion =
     portfolio.settings?.motion_level === 'reduced' ||
-    config?.motion_level === 'reduced'
-      ? 'always'
-      : 'user';
+    config?.motion_level === 'reduced';
+  const customCursorEnabled =
+    !isReducedMotion && portfolio.settings?.custom_cursor !== false;
 
   const style = {
     '--bg': config?.bg ?? '#0A0A0B',
@@ -57,13 +60,15 @@ export function ThemeProvider({ portfolio, children }: ThemeProviderProps) {
   } as CSSProperties;
 
   return (
-    <MotionConfig reducedMotion={motionLevel}>
+    <MotionConfig reducedMotion={isReducedMotion ? 'always' : 'user'}>
+      <SmoothScroll disabled={isReducedMotion} />
+      <CustomCursor enabled={customCursorEnabled} />
       <div
         data-theme={themeKey}
         style={style}
         className="min-h-screen bg-[var(--bg)] font-sans text-[var(--fg)] selection:bg-[var(--accent)] selection:text-[var(--accent-fg)]"
       >
-        {children}
+        <PageTransition>{children}</PageTransition>
       </div>
     </MotionConfig>
   );
