@@ -173,7 +173,9 @@
     "beforeAfterTitle": "Before & After",
     "galleryTitle": "Gallery",
     "serviceInquire": "Inquire",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "craftedByPrefix": "Crafted by",
+    "craftedByJoin": "with"
   },
   "install": {
     "eyebrow": "CraftFolio Installer",
