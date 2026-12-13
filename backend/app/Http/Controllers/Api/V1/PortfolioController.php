@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portfolio\StorePortfolioRequest;
 use App\Http\Requests\Portfolio\UpdatePortfolioRequest;
 use App\Http\Resources\PortfolioResource;
+use App\Jobs\RevalidateFrontend;
 use App\Models\Niche;
 use App\Models\Portfolio;
 use App\Models\Section;
@@ -97,6 +98,34 @@ class PortfolioController extends Controller
         }
 
         $portfolio->update($validated);
+        RevalidateFrontend::dispatch(['portfolio']);
+
+        return new PortfolioResource($portfolio->fresh(['niche', 'theme', 'sections']));
+    }
+
+    public function publish(Request $request): PortfolioResource
+    {
+        $portfolio = $request->user()->portfolio()->firstOrFail();
+
+        $portfolio->update([
+            'is_published' => true,
+            'published_at' => $portfolio->published_at ?? now(),
+        ]);
+
+        RevalidateFrontend::dispatch(['portfolio']);
+
+        return new PortfolioResource($portfolio->fresh(['niche', 'theme', 'sections']));
+    }
+
+    public function unpublish(Request $request): PortfolioResource
+    {
+        $portfolio = $request->user()->portfolio()->firstOrFail();
+
+        $portfolio->update([
+            'is_published' => false,
+        ]);
+
+        RevalidateFrontend::dispatch(['portfolio']);
 
         return new PortfolioResource($portfolio->fresh(['niche', 'theme', 'sections']));
     }

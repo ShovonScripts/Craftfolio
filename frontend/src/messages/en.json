@@ -65,7 +65,12 @@
     "welcome": "Welcome back",
     "signOut": "Sign out",
     "navOverview": "Overview",
-    "navPortfolio": "Portfolio & Sections"
+    "navPortfolio": "Portfolio & Sections",
+    "publish": "Publish site",
+    "unpublish": "Unpublish",
+    "publishedBadge": "Live",
+    "draftBadge": "Draft",
+    "viewSite": "View live site"
   },
   "sectionsBuilder": {
     "title": "Sections Builder",

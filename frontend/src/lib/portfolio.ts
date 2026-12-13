@@ -58,3 +58,17 @@ export async function updateSections(
   });
   return res.data;
 }
+
+export async function publishPortfolio(): Promise<Portfolio> {
+  const res = await apiFetch<ApiResponse<Portfolio>>('/portfolio/publish', {
+    method: 'POST',
+  });
+  return res.data;
+}
+
+export async function unpublishPortfolio(): Promise<Portfolio> {
+  const res = await apiFetch<ApiResponse<Portfolio>>('/portfolio/unpublish', {
+    method: 'POST',
+  });
+  return res.data;
+}
