@@ -4,11 +4,16 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BeforeAfterPairController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\SectionController;
+use App\Http\Controllers\Api\V1\ServiceController;
+use App\Http\Controllers\Api\V1\SkillController;
+use App\Http\Controllers\Api\V1\SocialLinkController;
 use App\Http\Controllers\Api\V1\TagController;
+use App\Http\Controllers\Api\V1\TestimonialController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', function () {
@@ -70,4 +75,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/categories/reorder', [CategoryController::class, 'reorder']);
     Route::apiResource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::apiResource('tags', TagController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    foreach ([
+        'services' => ServiceController::class,
+        'testimonials' => TestimonialController::class,
+        'clients' => ClientController::class,
+        'skills' => SkillController::class,
+        'social-links' => SocialLinkController::class,
+    ] as $uri => $controller) {
+        Route::put("/{$uri}/reorder", [$controller, 'reorder']);
+        Route::get("/{$uri}", [$controller, 'index']);
+        Route::post("/{$uri}", [$controller, 'store']);
+        Route::patch("/{$uri}/{id}", [$controller, 'update'])->whereNumber('id');
+        Route::delete("/{$uri}/{id}", [$controller, 'destroy'])->whereNumber('id');
+    }
 });

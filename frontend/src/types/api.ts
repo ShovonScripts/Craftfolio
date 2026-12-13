@@ -261,3 +261,50 @@ export interface CreateProjectPayload {
 }
 
 export type UpdateProjectPayload = Partial<CreateProjectPayload>;
+
+export interface ServiceItem {
+  id: number;
+  title: string;
+  description: string | null;
+  price_from: number | null;
+  currency: string;
+  unit: string | null;
+  icon: string | null;
+  position: number;
+  is_visible: boolean;
+}
+
+export interface TestimonialItem {
+  id: number;
+  author_name: string;
+  author_role: string | null;
+  author_company: string | null;
+  quote: string;
+  rating: number | null;
+  position: number;
+  is_visible: boolean;
+  avatar?: MediaAsset | null;
+}
+
+export interface ClientItem {
+  id: number;
+  name: string;
+  url: string | null;
+  position: number;
+  logo?: MediaAsset | null;
+}
+
+export interface SkillItem {
+  id: number;
+  name: string;
+  level: number | null;
+  group: string | null;
+  position: number;
+}
+
+export interface SocialLinkItem {
+  id: number;
+  platform: string;
+  url: string;
+  position: number;
+}
