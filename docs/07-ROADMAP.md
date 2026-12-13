@@ -23,7 +23,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 - [x] Public API endpoints + feature tests (published-only visibility)
 - [x] Public portfolio pages at `/` & `/work`: theme `noir` complete (Hero, Showreel, Work, About, Services, Testimonials, Contact)
 - [x] Project detail page (`/work/[slug]`) + BeforeAfterSlider + Lightbox
-- [ ] Contact form + email notification (cPanel SMTP) + spam protection
+- [x] Contact form + email notification (cPanel SMTP) + spam protection
 - [ ] Publish/unpublish + on-demand revalidation
 - [ ] SEO: metadata, OG, sitemap, JSON-LD
 - [ ] Basic analytics events + dashboard summary
