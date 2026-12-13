@@ -3,6 +3,13 @@
 Base: `/api/v1`. JSON. Auth = Sanctum cookie session (dashboard). Public endpoints are unauthenticated and cacheable.
 Success: `{ "data": ... }` (+ `meta`/`links` for lists). Errors: standard Laravel validation shape.
 
+## Web Installer (stateless, locked once installed)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/install/status` | returns `{ installed, requirements, niches, themes }` |
+| POST | `/install/test-db` | tests MySQL/MariaDB credentials before installing (403 once locked) |
+| POST | `/install/run` | writes `.env`, migrates, seeds, provisions owner & writes lock file (403 once locked) |
+
 ## Auth
 | Method | Path | Notes |
 |---|---|---|

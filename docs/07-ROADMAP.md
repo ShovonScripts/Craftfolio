@@ -38,8 +38,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 - [x] Lighthouse pass ≥ 90 on demo portfolios; a11y audit
 
 ## Phase 3 — Growth & Packaging
-- [ ] Bangla (bn) locale
-- [ ] One-click / web-based cPanel installer wizard (for non-CLI cPanel setups)
+- [x] One-click / web-based cPanel installer wizard (for non-CLI cPanel setups)
 - [ ] Portfolio preset templates / starter content packs per niche
 
 ## Phase 4 — New niches

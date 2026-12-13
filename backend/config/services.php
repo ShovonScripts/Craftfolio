@@ -36,4 +36,8 @@ return [
         'revalidate_secret' => env('REVALIDATE_SECRET'),
     ],
 
+    'installer' => [
+        'lock_path' => env('INSTALLER_LOCK_PATH'),
+    ],
+
 ];

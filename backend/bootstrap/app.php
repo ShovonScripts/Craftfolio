@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->statefulApi();
-        $middleware->validateCsrfTokens(except: ['api/v1/public/*']);
+        $middleware->validateCsrfTokens(except: ['api/v1/public/*', 'api/v1/install/*']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->shouldRenderJsonWhen(function (Request $request, Throwable $e) {

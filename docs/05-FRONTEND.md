@@ -8,6 +8,7 @@ app/
 │  ├─ page.tsx                      # all projects, filters
 │  └─ [slug]/page.tsx               # project detail (video player / gallery / case study)
 ├─ (auth)/login, forgot-password, reset-password
+├─ install/                         # non-CLI cPanel web installer wizard (locked once installed)
 ├─ setup/                           # initial client setup wizard (niche → theme → profile) if not yet configured
 ├─ dashboard/                       # CSR, auth-guarded (middleware)
 │  ├─ page.tsx                      # overview + analytics summary

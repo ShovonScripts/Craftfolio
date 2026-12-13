@@ -373,3 +373,58 @@ export interface ContactMessageItem {
   is_read: boolean;
   created_at: string | null;
 }
+
+export interface InstallerRequirements {
+  php_version: string;
+  php_required: string;
+  php_ok: boolean;
+  extensions: Array<{ name: string; loaded: boolean }>;
+  permissions: Array<{ path: string; writable: boolean }>;
+  all_passed: boolean;
+}
+
+export interface InstallerStatus {
+  installed: boolean;
+  requirements: InstallerRequirements | null;
+  niches: Array<{ key: string; label: string; icon: string | null }>;
+  themes: Array<{ key: string; name: string; config: Record<string, unknown> }>;
+}
+
+export interface InstallerDbPayload {
+  host: string;
+  port: number;
+  database: string;
+  username: string;
+  password?: string;
+  collation?: string;
+}
+
+export interface InstallerRunPayload {
+  name: string;
+  email: string;
+  password: string;
+  niche: string;
+  theme: string;
+  headline?: string;
+  publish?: boolean;
+  app_url?: string;
+  frontend_url?: string;
+  revalidate_secret?: string;
+  db?: InstallerDbPayload;
+  mail?: {
+    host?: string;
+    port?: number;
+    username?: string;
+    password?: string;
+    encryption?: 'tls' | 'ssl' | 'smtps' | 'null';
+    from_address?: string;
+  };
+}
+
+export interface InstallerRunResult {
+  installed: boolean;
+  portfolio: Portfolio;
+  warnings: string[];
+  frontend_env: string;
+  cron_commands: string[];
+}

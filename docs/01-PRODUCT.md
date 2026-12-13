@@ -39,4 +39,4 @@ Multi-tenant SaaS, public user registration, subscriptions/billing, comments, ma
 ## Non-functional requirements
 - Public pages: ISR/SSG, TTFB < 200ms from cache
 - Security: OWASP top 10, rate limits, signed upload URLs, validated MIME types, no public directory listing
-- i18n-ready (English first, Bangla later) — no hardcoded UI strings in components
+- i18n-ready (English first) — no hardcoded UI strings in components
