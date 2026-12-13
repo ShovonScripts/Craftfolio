@@ -5,13 +5,16 @@ namespace App\Services;
 use App\Enums\MediaKind;
 use App\Enums\MediaStatus;
 use App\Jobs\ProcessImageVariants;
+use App\Jobs\ProcessVideo;
 use App\Models\MediaAsset;
 use App\Models\Portfolio;
 use GdImage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Symfony\Component\Process\ExecutableFinder;
 use Throwable;
 
 class MediaService
@@ -80,11 +83,15 @@ class MediaService
             'mime' => $mime,
             'size_bytes' => $sizeBytes,
             'alt_text' => $data['alt_text'] ?? null,
-            'status' => $kind === MediaKind::Image ? MediaStatus::Pending : MediaStatus::Ready,
+            'status' => in_array($kind, [MediaKind::Image, MediaKind::Video], true)
+                ? MediaStatus::Pending
+                : MediaStatus::Ready,
         ]);
 
         if ($kind === MediaKind::Image) {
             ProcessImageVariants::dispatch($asset->id);
+        } elseif ($kind === MediaKind::Video) {
+            ProcessVideo::dispatch($asset->id);
         }
 
         return $asset->fresh();
@@ -178,6 +185,92 @@ class MediaService
         }
 
         $asset->delete();
+    }
+
+    public function processVideo(MediaAsset $asset): void
+    {
+        if ($asset->kind !== MediaKind::Video) {
+            return;
+        }
+
+        $finder = new ExecutableFinder;
+        $ffmpeg = env('FFMPEG_PATH') ?: $finder->find('ffmpeg');
+        $ffprobe = env('FFPROBE_PATH') ?: $finder->find('ffprobe');
+
+        if (! $ffmpeg || ! $ffprobe) {
+            $asset->update([
+                'status' => MediaStatus::Ready,
+                'meta' => array_merge($asset->meta ?? [], ['ffmpeg_available' => false]),
+            ]);
+
+            return;
+        }
+
+        $asset->update(['status' => MediaStatus::Processing]);
+
+        try {
+            $disk = Storage::disk($asset->disk);
+            $inputPath = $disk->path($asset->path);
+            $baseDir = pathinfo($asset->path, PATHINFO_DIRNAME);
+            $baseName = pathinfo($asset->path, PATHINFO_FILENAME);
+
+            $probe = Process::run([
+                $ffprobe,
+                '-v', 'quiet',
+                '-print_format', 'json',
+                '-show_streams',
+                '-show_format',
+                $inputPath,
+            ]);
+
+            $width = null;
+            $height = null;
+            $duration = null;
+
+            if ($probe->successful()) {
+                $info = json_decode($probe->output(), true);
+                $videoStream = collect($info['streams'] ?? [])->firstWhere('codec_type', 'video');
+                if (is_array($videoStream)) {
+                    $width = isset($videoStream['width']) ? (int) $videoStream['width'] : null;
+                    $height = isset($videoStream['height']) ? (int) $videoStream['height'] : null;
+                }
+                if (isset($info['format']['duration'])) {
+                    $duration = (int) round((float) $info['format']['duration']);
+                }
+            }
+
+            $variants = [];
+            $previewRel = "{$baseDir}/{$baseName}_preview.mp4";
+            $previewAbs = $disk->path($previewRel);
+
+            $previewProc = Process::run([
+                $ffmpeg, '-y', '-i', $inputPath,
+                '-t', '4', '-an',
+                '-vf', 'scale=640:-2',
+                '-movflags', '+faststart',
+                $previewAbs,
+            ]);
+
+            if ($previewProc->successful() && file_exists($previewAbs)) {
+                $variants['preview'] = $previewRel;
+            }
+
+            $asset->update([
+                'width' => $width,
+                'height' => $height,
+                'duration_sec' => $duration,
+                'variants' => $variants,
+                'status' => MediaStatus::Ready,
+                'meta' => array_merge($asset->meta ?? [], ['ffmpeg_available' => true]),
+            ]);
+        } catch (Throwable $e) {
+            $asset->update([
+                'status' => MediaStatus::Failed,
+                'meta' => array_merge($asset->meta ?? [], ['error' => $e->getMessage()]),
+            ]);
+
+            throw $e;
+        }
     }
 
     private function defaultDisk(): string

@@ -19,7 +19,7 @@ class MediaAssetResource extends ApiResource
             'original' => $disk->url($this->path),
         ];
 
-        foreach (['thumb', 'md', 'lg'] as $size) {
+        foreach (['thumb', 'md', 'lg', 'preview'] as $size) {
             if (isset($variants[$size])) {
                 $urls[$size] = $disk->url($variants[$size]);
             }

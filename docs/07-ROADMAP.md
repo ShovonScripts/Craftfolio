@@ -33,7 +33,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 ## Phase 2 — Wow factor
 - [x] Themes `studio` and `neon`
 - [x] Hover video previews, custom cursor, magnetic buttons, page transitions, Lenis
-- [ ] Optional direct video upload / preview loop (for environments with FFmpeg or external storage)
+- [x] Optional direct video upload / preview loop (for environments with FFmpeg or external storage)
 - [ ] OG image auto-generation
 - [ ] Lighthouse pass ≥ 90 on demo portfolios; a11y audit
 
