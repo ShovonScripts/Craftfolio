@@ -8,6 +8,9 @@
   --border: #27272a;
   --accent: #e5b454;
   --accent-fg: #0a0a0b;
+  --accent-secondary: #e5b454;
+  --font-display-family: var(--font-space-grotesk);
+  --font-body-family: var(--font-inter);
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 24px;
@@ -20,8 +23,8 @@
 @theme inline {
   --color-background: var(--bg);
   --color-foreground: var(--fg);
-  --font-display: var(--font-space-grotesk);
-  --font-sans: var(--font-inter);
+  --font-display: var(--font-display-family);
+  --font-sans: var(--font-body-family);
 }
 
 html {
@@ -37,9 +40,19 @@ html {
 body {
   background-color: var(--bg);
   color: var(--fg);
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body-family), system-ui, -apple-system, sans-serif;
 }
 
 .font-display {
-  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-family: var(--font-display-family), system-ui, sans-serif;
+}
+
+[data-theme="studio"] .font-display {
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+[data-theme="neon"] .neon-glow {
+  box-shadow: 0 0 36px -8px rgba(124, 92, 255, 0.45),
+    0 0 24px -10px rgba(0, 224, 255, 0.35);
 }

@@ -5,7 +5,13 @@ import { ArrowDown, ArrowUp, Eye, EyeOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
-import { fetchSections, updateSections } from '@/lib/portfolio';
+import {
+  fetchOwnerPortfolio,
+  fetchSections,
+  fetchThemes,
+  updateOwnerPortfolio,
+  updateSections,
+} from '@/lib/portfolio';
 import messages from '@/messages/en.json';
 import type { SectionItem } from '@/types/api';
 
@@ -32,6 +38,25 @@ export default function DashboardPortfolioPage() {
   const { data: fetchedSections, isLoading } = useQuery({
     queryKey: ['portfolio', 'sections'],
     queryFn: fetchSections,
+  });
+
+  const { data: portfolio } = useQuery({
+    queryKey: ['portfolio'],
+    queryFn: fetchOwnerPortfolio,
+  });
+
+  const { data: themes = [] } = useQuery({
+    queryKey: ['public', 'themes'],
+    queryFn: fetchThemes,
+  });
+
+  const themeMutation = useMutation({
+    mutationFn: (themeKey: string) => updateOwnerPortfolio({ theme: themeKey }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['portfolio'] });
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      toast(t.themeSaved, 'success');
+    },
   });
 
   useEffect(() => {
@@ -119,6 +144,42 @@ export default function DashboardPortfolioPage() {
           {saveMutation.isPending ? t.saving : t.saveOrder}
         </button>
       </div>
+
+      {themes.length > 0 && (
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+            {t.themeTitle}
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            {themes.map((theme) => {
+              const active = portfolio?.theme?.key === theme.key;
+              return (
+                <button
+                  key={theme.key}
+                  type="button"
+                  disabled={themeMutation.isPending}
+                  onClick={() => themeMutation.mutate(theme.key)}
+                  className={`flex min-h-[56px] items-center justify-between rounded-lg border px-4 text-left transition-all ${
+                    active
+                      ? 'border-amber-400 ring-1 ring-amber-400'
+                      : 'border-zinc-700 hover:border-zinc-500'
+                  }`}
+                  style={{
+                    backgroundColor: theme.config.bg,
+                    color: theme.config.fg,
+                  }}
+                >
+                  <span className="text-sm font-semibold">{theme.name}</span>
+                  <span
+                    className="h-3.5 w-3.5 rounded-full border border-white/20"
+                    style={{ backgroundColor: theme.config.accent }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <ul className="space-y-3">
         {items.map((section, index) => {

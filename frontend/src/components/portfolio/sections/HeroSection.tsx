@@ -41,7 +41,15 @@ export function HeroSection({ portfolio, section }: SectionProps) {
       )}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,180,84,0.14),transparent_55%)]"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            portfolio.theme?.key === 'neon'
+              ? 'radial-gradient(circle at 80% 20%, rgba(124,92,255,0.22), transparent 50%), radial-gradient(circle at 20% 80%, rgba(0,224,255,0.16), transparent 50%)'
+              : portfolio.theme?.key === 'studio'
+                ? 'radial-gradient(circle at top right, rgba(255,77,46,0.08), transparent 55%)'
+                : 'radial-gradient(circle at top right, rgba(229,180,84,0.14), transparent 55%)',
+        }}
       />
 
       <div className="relative mx-auto w-full max-w-[1440px]">

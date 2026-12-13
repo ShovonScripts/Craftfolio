@@ -109,7 +109,9 @@
     "headingLabel": "Heading",
     "headingPlaceholder": "Optional custom heading",
     "subheadingLabel": "Subheading",
-    "subheadingPlaceholder": "Optional subheading"
+    "subheadingPlaceholder": "Optional subheading",
+    "themeTitle": "Theme",
+    "themeSaved": "Theme updated."
   },
   "portfolio": {
     "navWork": "Work",
