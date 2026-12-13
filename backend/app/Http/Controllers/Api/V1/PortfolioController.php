@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Enums\AvailabilityStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Portfolio\StorePortfolioRequest;
+use App\Http\Requests\Portfolio\UpdatePortfolioRequest;
+use App\Http\Resources\PortfolioResource;
+use App\Models\Niche;
+use App\Models\Portfolio;
+use App\Models\Section;
+use App\Models\Theme;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class PortfolioController extends Controller
+{
+    public function show(Request $request): PortfolioResource
+    {
+        $portfolio = $request->user()
+            ->portfolio()
+            ->with(['niche', 'theme', 'sections'])
+            ->firstOrFail();
+
+        return new PortfolioResource($portfolio);
+    }
+
+    public function store(StorePortfolioRequest $request): JsonResponse|PortfolioResource
+    {
+        $user = $request->user();
+
+        if ($user->portfolio()->exists()) {
+            return response()->json([
+                'message' => 'Portfolio is already configured.',
+            ], 409);
+        }
+
+        $niche = Niche::where('key', $request->string('niche'))->firstOrFail();
+        $theme = Theme::where('key', $request->string('theme'))->firstOrFail();
+
+        $portfolio = DB::transaction(function () use ($request, $user, $niche, $theme): Portfolio {
+            $portfolio = Portfolio::create([
+                'user_id' => $user->id,
+                'niche_id' => $niche->id,
+                'theme_id' => $theme->id,
+                'display_name' => $request->string('display_name')->toString(),
+                'headline' => $request->input('headline'),
+                'bio' => $request->input('bio'),
+                'location' => $request->input('location'),
+                'email_public' => $request->input('email_public'),
+                'availability' => AvailabilityStatus::Available,
+                'settings' => [
+                    'accent' => $theme->config['accent'] ?? '#E5B454',
+                    'motion_level' => $theme->config['motion_level'] ?? 'full',
+                    'custom_cursor' => true,
+                ],
+                'seo' => [
+                    'title' => "{$request->string('display_name')} — Portfolio",
+                    'description' => 'Selected works, case studies, and contact.',
+                ],
+                'is_published' => false,
+            ]);
+
+            foreach ($niche->default_sections as $index => $sectionType) {
+                Section::create([
+                    'portfolio_id' => $portfolio->id,
+                    'type' => $sectionType,
+                    'position' => $index,
+                    'is_visible' => true,
+                    'content' => [],
+                ]);
+            }
+
+            return $portfolio->load(['niche', 'theme', 'sections']);
+        });
+
+        return (new PortfolioResource($portfolio))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function update(UpdatePortfolioRequest $request): PortfolioResource
+    {
+        $portfolio = $request->user()->portfolio()->firstOrFail();
+        $validated = $request->validated();
+
+        if (isset($validated['niche'])) {
+            $validated['niche_id'] = Niche::where('key', $validated['niche'])->firstOrFail()->id;
+            unset($validated['niche']);
+        }
+
+        if (isset($validated['theme'])) {
+            $validated['theme_id'] = Theme::where('key', $validated['theme'])->firstOrFail()->id;
+            unset($validated['theme']);
+        }
+
+        $portfolio->update($validated);
+
+        return new PortfolioResource($portfolio->fresh(['niche', 'theme', 'sections']));
+    }
+}

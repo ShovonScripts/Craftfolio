@@ -4,7 +4,9 @@
     "loading": "Loading...",
     "save": "Save",
     "cancel": "Cancel",
-    "backToPortfolio": "Back to portfolio"
+    "backToPortfolio": "Back to portfolio",
+    "next": "Continue",
+    "back": "Back"
   },
   "auth": {
     "loginTitle": "Sign in to your studio",
@@ -30,6 +32,33 @@
     "resetting": "Resetting...",
     "resetSuccess": "Password updated. You can now sign in.",
     "invalidResetLink": "This reset link is missing required parameters."
+  },
+  "setup": {
+    "title": "Set up your portfolio",
+    "subtitle": "Configure your creative discipline, visual theme, and public profile.",
+    "stepNiche": "1. Craft",
+    "stepTheme": "2. Theme",
+    "stepProfile": "3. Profile",
+    "nicheHeading": "What is your primary craft?",
+    "nicheSubheading": "This sets up your starter sections and project formats.",
+    "themeHeading": "Choose your visual theme",
+    "themeSubheading": "You can customize colors and fonts later in your dashboard.",
+    "profileHeading": "Tell visitors who you are",
+    "profileSubheading": "This information appears on your public portfolio.",
+    "displayName": "Display name or studio",
+    "displayNamePlaceholder": "Alex Mercer",
+    "headline": "Headline",
+    "headlinePlaceholder": "Cinematic Video Editor & Colorist",
+    "location": "Location",
+    "locationPlaceholder": "Los Angeles, CA",
+    "publicEmail": "Public contact email",
+    "publicEmailPlaceholder": "hello@alexmercer.studio",
+    "bio": "Short bio",
+    "bioPlaceholder": "Tell clients about your style, experience, and the work you love.",
+    "finish": "Launch dashboard",
+    "finishing": "Saving...",
+    "alreadyConfigured": "Your portfolio is already configured.",
+    "goToDashboard": "Go to dashboard"
   },
   "dashboard": {
     "title": "Dashboard",

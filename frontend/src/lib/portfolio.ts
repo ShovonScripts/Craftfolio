@@ -1,0 +1,44 @@
+import { apiFetch } from '@/lib/api';
+import type {
+  ApiResponse,
+  Niche,
+  Portfolio,
+  SetupPortfolioPayload,
+  Theme,
+  UpdatePortfolioPayload,
+} from '@/types/api';
+
+export async function fetchNiches(): Promise<Niche[]> {
+  const res = await apiFetch<ApiResponse<Niche[]>>('/public/niches');
+  return res.data;
+}
+
+export async function fetchThemes(): Promise<Theme[]> {
+  const res = await apiFetch<ApiResponse<Theme[]>>('/public/themes');
+  return res.data;
+}
+
+export async function fetchOwnerPortfolio(): Promise<Portfolio> {
+  const res = await apiFetch<ApiResponse<Portfolio>>('/portfolio');
+  return res.data;
+}
+
+export async function setupPortfolio(
+  payload: SetupPortfolioPayload,
+): Promise<Portfolio> {
+  const res = await apiFetch<ApiResponse<Portfolio>>('/portfolio', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function updateOwnerPortfolio(
+  payload: UpdatePortfolioPayload,
+): Promise<Portfolio> {
+  const res = await apiFetch<ApiResponse<Portfolio>>('/portfolio', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
