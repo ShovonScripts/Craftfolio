@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
+use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\PortfolioController;
+use App\Http\Controllers\Api\V1\ProjectController;
+use App\Http\Controllers\Api\V1\TagController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', function () {
@@ -43,4 +46,18 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{mediaAsset:ulid}', [MediaController::class, 'show']);
         Route::delete('/{mediaAsset:ulid}', [MediaController::class, 'destroy']);
     });
+
+    Route::put('/projects/reorder', [ProjectController::class, 'reorder']);
+    Route::get('/projects', [ProjectController::class, 'index']);
+    Route::post('/projects', [ProjectController::class, 'store']);
+    Route::get('/projects/{project:ulid}', [ProjectController::class, 'show']);
+    Route::patch('/projects/{project:ulid}', [ProjectController::class, 'update']);
+    Route::delete('/projects/{project:ulid}', [ProjectController::class, 'destroy']);
+    Route::post('/projects/{project:ulid}/media', [ProjectController::class, 'attachMedia']);
+    Route::put('/projects/{project:ulid}/media/reorder', [ProjectController::class, 'reorderMedia']);
+    Route::delete('/projects/{project:ulid}/media/{mediaAsset:ulid}', [ProjectController::class, 'detachMedia']);
+
+    Route::put('/categories/reorder', [CategoryController::class, 'reorder']);
+    Route::apiResource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::apiResource('tags', TagController::class)->only(['index', 'store', 'update', 'destroy']);
 });
