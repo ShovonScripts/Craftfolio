@@ -108,10 +108,10 @@ export function BeforeAfterSlider({ pair }: { pair: BeforeAfterPair }) {
         />
       </div>
 
-      <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/75 px-3 py-1 text-xs font-medium text-zinc-100 backdrop-blur-sm">
+      <span className="pointer-events-none absolute left-3 top-3 rounded-[var(--radius-sm)] bg-black/75 px-2.5 py-1 text-xs font-medium text-zinc-100 backdrop-blur-sm">
         {pair.label_before}
       </span>
-      <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/75 px-3 py-1 text-xs font-medium text-zinc-100 backdrop-blur-sm">
+      <span className="pointer-events-none absolute right-3 top-3 rounded-[var(--radius-sm)] bg-black/75 px-2.5 py-1 text-xs font-medium text-zinc-100 backdrop-blur-sm">
         {pair.label_after}
       </span>
 
@@ -120,7 +120,7 @@ export function BeforeAfterSlider({ pair }: { pair: BeforeAfterPair }) {
         className="pointer-events-none absolute inset-y-0 w-0.5 bg-[var(--accent)] shadow-[0_0_12px_rgba(0,0,0,0.8)]"
         style={{ left: `${position}%` }}
       >
-        <div className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-zinc-950/90 text-xs font-bold text-[var(--accent)]">
+        <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] border-2 border-[var(--accent)] bg-zinc-950/90 text-xs font-bold text-[var(--accent)]">
           ↔
         </div>
       </div>

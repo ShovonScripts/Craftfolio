@@ -95,10 +95,10 @@ export function AboutSection({
                           {skill.level !== null && (
                             <div
                               aria-hidden="true"
-                              className="h-1 w-full overflow-hidden rounded-full bg-[var(--border)]"
+                              className="h-1 w-full overflow-hidden rounded-[2px] bg-[var(--border)]"
                             >
                               <div
-                                className="h-full rounded-full bg-[var(--accent)]"
+                                className="h-full rounded-[2px] bg-[var(--accent)]"
                                 style={{
                                   width: `${Math.max(0, Math.min(100, skill.level))}%`,
                                 }}

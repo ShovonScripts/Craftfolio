@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
   const t = messages.auth;
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl sm:p-8">
+    <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl sm:p-8">
       <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
         {t.forgotTitle}
       </h1>

@@ -90,7 +90,7 @@ export default function DashboardPage() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5"
+              className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-5"
             >
               <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
                 {stat.label}
@@ -103,7 +103,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
+      <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-6">
         <h2 className="text-base font-semibold text-zinc-100">
           {t.topProjects}
         </h2>

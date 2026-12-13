@@ -180,7 +180,7 @@ export default function SetupWizardPage() {
           })}
         </nav>
 
-        <div className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 sm:p-8">
+        <div className="mt-8 rounded-lg border border-zinc-800 bg-zinc-900/60 p-6 sm:p-8">
           {step === 1 && (
             <div>
               <h2 className="text-xl font-semibold text-zinc-50">
@@ -208,7 +208,7 @@ export default function SetupWizardPage() {
                       key={niche.key}
                       type="button"
                       onClick={() => setSelectedNiche(niche.key)}
-                      className={`flex min-h-[120px] flex-col items-start justify-between rounded-xl border p-5 text-left transition-all ${
+                      className={`flex min-h-[120px] flex-col items-start justify-between rounded-md border p-5 text-left transition-all ${
                         selected
                           ? 'border-amber-400 bg-amber-400/10 ring-1 ring-amber-400'
                           : 'border-zinc-800 bg-zinc-950/60 hover:border-zinc-700'
@@ -259,7 +259,7 @@ export default function SetupWizardPage() {
                       key={theme.key}
                       type="button"
                       onClick={() => setSelectedTheme(theme.key)}
-                      className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all ${
+                      className={`flex flex-col justify-between rounded-md border p-4 text-left transition-all ${
                         selected
                           ? 'border-amber-400 ring-1 ring-amber-400'
                           : 'border-zinc-800 hover:border-zinc-700'

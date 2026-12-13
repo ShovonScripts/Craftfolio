@@ -34,7 +34,7 @@ export function PortfolioNav({ portfolio }: { portfolio: PublicPortfolio }) {
           >
             {portfolio.display_name}
           </Link>
-          <span className="hidden items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-[var(--fg-muted)] sm:inline-flex">
+          <span className="hidden items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--fg-muted)] sm:inline-flex">
             <span
               aria-hidden="true"
               className={`h-1.5 w-1.5 rounded-full ${
@@ -75,7 +75,7 @@ export function PortfolioNav({ portfolio }: { portfolio: PublicPortfolio }) {
           </Link>
           <Link
             href="/#contact"
-            className="ml-1 inline-flex min-h-[44px] items-center rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] transition-all duration-200 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+            className="ml-1 inline-flex min-h-[44px] items-center rounded-[var(--radius-sm)] bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] transition-all duration-200 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
           >
             {t.navContact}
           </Link>
@@ -84,7 +84,7 @@ export function PortfolioNav({ portfolio }: { portfolio: PublicPortfolio }) {
         <div className="flex items-center gap-2 sm:hidden">
           <Link
             href="/#contact"
-            className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-fg)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="inline-flex min-h-[44px] items-center rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-fg)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             {t.navContact}
           </Link>

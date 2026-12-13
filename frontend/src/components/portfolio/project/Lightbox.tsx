@@ -117,7 +117,7 @@ export function Lightbox({
           type="button"
           aria-label="Close lightbox"
           onClick={onClose}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -132,7 +132,7 @@ export function Lightbox({
             type="button"
             aria-label="Previous image"
             onClick={() => onChangeIndex(activeIndex - 1)}
-            className="absolute left-2 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-black/70 text-zinc-100 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="absolute left-2 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-black/70 text-zinc-100 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <ChevronLeft className="h-6 w-6" aria-hidden="true" />
           </button>
@@ -153,7 +153,7 @@ export function Lightbox({
             type="button"
             aria-label="Next image"
             onClick={() => onChangeIndex(activeIndex + 1)}
-            className="absolute right-2 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-black/70 text-zinc-100 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="absolute right-2 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-black/70 text-zinc-100 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <ChevronRight className="h-6 w-6" aria-hidden="true" />
           </button>

@@ -63,7 +63,7 @@ export default function DashboardMessagesPage() {
           {items.map((msg) => (
             <li
               key={msg.id}
-              className={`rounded-xl border p-5 ${
+              className={`rounded-lg border p-5 ${
                 msg.is_read
                   ? 'border-zinc-800 bg-zinc-900/40'
                   : 'border-amber-400/40 bg-zinc-900/80'

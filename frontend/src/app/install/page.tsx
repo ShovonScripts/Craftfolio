@@ -134,13 +134,13 @@ export default function InstallWizardPage() {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href="/login"
-            className="inline-flex min-h-[44px] items-center rounded-full bg-amber-400 px-6 text-sm font-semibold text-zinc-950 hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="inline-flex min-h-[44px] items-center rounded-md bg-amber-400 px-6 text-sm font-semibold text-zinc-950 hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             {t.signInCta}
           </Link>
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-700 px-6 text-sm font-medium text-zinc-200 hover:border-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="inline-flex min-h-[44px] items-center rounded-md border border-zinc-700 px-6 text-sm font-medium text-zinc-200 hover:border-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             {t.viewPortfolioCta}
           </Link>
@@ -161,7 +161,7 @@ export default function InstallWizardPage() {
         <p className="mt-2 text-sm text-zinc-400">{t.subtitle}</p>
 
         {result ? (
-          <section className="mt-8 space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+          <section className="mt-8 space-y-5 rounded-lg border border-zinc-800 bg-zinc-900 p-6">
             <div className="flex items-center gap-2 text-emerald-400">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               <h2 className="text-lg font-semibold">{t.completeTitle}</h2>
@@ -196,13 +196,13 @@ export default function InstallWizardPage() {
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/login"
-                className="inline-flex min-h-[44px] items-center rounded-full bg-amber-400 px-6 text-sm font-semibold text-zinc-950 hover:bg-amber-300"
+                className="inline-flex min-h-[44px] items-center rounded-md bg-amber-400 px-6 text-sm font-semibold text-zinc-950 hover:bg-amber-300"
               >
                 {t.signInCta}
               </Link>
               <Link
                 href="/"
-                className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-700 px-6 text-sm font-medium text-zinc-200 hover:border-zinc-500"
+                className="inline-flex min-h-[44px] items-center rounded-md border border-zinc-700 px-6 text-sm font-medium text-zinc-200 hover:border-zinc-500"
               >
                 {t.viewPortfolioCta}
               </Link>
@@ -211,7 +211,7 @@ export default function InstallWizardPage() {
         ) : (
           <div className="mt-8 space-y-6">
             {status?.requirements && (
-              <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+              <section className="rounded-lg border border-zinc-800 bg-zinc-900 p-6">
                 <div className="flex items-center gap-2">
                   <Server className="h-4 w-4 text-amber-400" aria-hidden="true" />
                   <h2 className="text-base font-semibold">{t.requirementsTitle}</h2>
@@ -233,7 +233,7 @@ export default function InstallWizardPage() {
                   {status.requirements.extensions.map((ext) => (
                     <span
                       key={ext.name}
-                      className="inline-flex items-center gap-1 rounded-full border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs"
+                      className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs"
                     >
                       {ext.loaded ? (
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
@@ -246,7 +246,7 @@ export default function InstallWizardPage() {
                   {status.requirements.permissions.map((perm) => (
                     <span
                       key={perm.path}
-                      className="inline-flex items-center gap-1 rounded-full border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs"
+                      className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs"
                     >
                       {perm.writable ? (
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
@@ -261,7 +261,7 @@ export default function InstallWizardPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+              <section className="rounded-lg border border-zinc-800 bg-zinc-900 p-6">
                 <div className="flex items-center gap-2">
                   <Database className="h-4 w-4 text-amber-400" aria-hidden="true" />
                   <h2 className="text-base font-semibold">{t.databaseTitle}</h2>
@@ -347,7 +347,7 @@ export default function InstallWizardPage() {
                     type="button"
                     disabled={testDbMutation.isPending}
                     onClick={() => testDbMutation.mutate()}
-                    className="min-h-[44px] rounded-full border border-zinc-700 px-5 text-sm font-medium text-zinc-200 hover:border-zinc-500 disabled:opacity-60"
+                    className="min-h-[44px] rounded-md border border-zinc-700 px-5 text-sm font-medium text-zinc-200 hover:border-zinc-500 disabled:opacity-60"
                   >
                     {testDbMutation.isPending ? t.testingDb : t.testDb}
                   </button>
@@ -366,7 +366,7 @@ export default function InstallWizardPage() {
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+              <section className="rounded-lg border border-zinc-800 bg-zinc-900 p-6">
                 <h2 className="text-base font-semibold">{t.domainsTitle}</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
@@ -467,7 +467,7 @@ export default function InstallWizardPage() {
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+              <section className="rounded-lg border border-zinc-800 bg-zinc-900 p-6">
                 <h2 className="text-base font-semibold">{t.ownerTitle}</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
@@ -587,7 +587,7 @@ export default function InstallWizardPage() {
                 <button
                   type="submit"
                   disabled={installMutation.isPending}
-                  className="mt-5 min-h-[44px] rounded-full bg-amber-400 px-6 text-sm font-semibold text-zinc-950 hover:bg-amber-300 disabled:opacity-60"
+                  className="mt-5 min-h-[44px] rounded-md bg-amber-400 px-6 text-sm font-semibold text-zinc-950 hover:bg-amber-300 disabled:opacity-60"
                 >
                   {installMutation.isPending ? t.installingBtn : t.installBtn}
                 </button>

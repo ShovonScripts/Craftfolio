@@ -10,7 +10,7 @@
 ```
 --bg, --bg-elevated, --fg, --fg-muted, --border
 --accent, --accent-fg
---radius-sm/md/lg (6/12/24)
+--radius-sm/md/lg (3/6/10)
 --font-display, --font-body, --font-mono
 --ease-out: cubic-bezier(0.22, 1, 0.36, 1)
 --dur-fast: 150ms  --dur-base: 300ms  --dur-slow: 700ms

@@ -125,7 +125,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
           {data.portfolio && (
             <span
-              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+              className={`shrink-0 rounded px-2 py-0.5 text-[11px] font-medium ${
                 isPublished
                   ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
                   : 'border border-zinc-700 bg-zinc-800 text-zinc-400'

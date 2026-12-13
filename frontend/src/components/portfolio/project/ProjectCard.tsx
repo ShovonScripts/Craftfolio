@@ -121,7 +121,7 @@ export function ProjectCard({
 
         <span
           aria-hidden="true"
-          className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white/90 opacity-0 backdrop-blur-md transition-all duration-300 ease-[var(--ease-out)] group-hover:translate-x-0 group-hover:opacity-100"
+          className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-white/15 bg-black/55 text-white/90 opacity-0 backdrop-blur-md transition-all duration-300 ease-[var(--ease-out)] group-hover:translate-x-0 group-hover:opacity-100"
         >
           <ArrowUpRight className="h-4 w-4" />
         </span>
@@ -129,11 +129,11 @@ export function ProjectCard({
         <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {project.category && (
-              <span className="rounded-full border border-white/10 bg-black/70 px-2.5 py-0.5 text-xs font-medium text-zinc-100 backdrop-blur-sm">
+              <span className="rounded-[var(--radius-sm)] border border-white/10 bg-black/70 px-2 py-0.5 text-xs font-medium text-zinc-100 backdrop-blur-sm">
                 {project.category.name}
               </span>
             )}
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/55 px-2.5 py-0.5 text-xs capitalize text-zinc-200 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-white/10 bg-black/55 px-2 py-0.5 text-xs capitalize text-zinc-200 backdrop-blur-sm">
               {project.type === 'video' && (
                 <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
               )}

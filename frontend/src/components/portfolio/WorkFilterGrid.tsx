@@ -43,7 +43,7 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
             type="button"
             aria-pressed={selectedCategory === 'all'}
             onClick={() => setSelectedCategory('all')}
-            className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+            className={`min-h-[44px] rounded-[var(--radius-sm)] border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
               selectedCategory === 'all'
                 ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                 : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
@@ -57,7 +57,7 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
               type="button"
               aria-pressed={selectedCategory === cat.slug}
               onClick={() => setSelectedCategory(cat.slug)}
-              className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+              className={`min-h-[44px] rounded-[var(--radius-sm)] border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedCategory === cat.slug
                   ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                   : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
@@ -74,7 +74,7 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
               type="button"
               aria-pressed={selectedType === 'all'}
               onClick={() => setSelectedType('all')}
-              className={`min-h-[44px] rounded-lg border px-3.5 text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+              className={`min-h-[44px] rounded-[var(--radius-sm)] border px-3.5 text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedType === 'all'
                   ? 'border-[var(--accent)] text-[var(--accent)]'
                   : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
@@ -88,7 +88,7 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
                 type="button"
                 aria-pressed={selectedType === type}
                 onClick={() => setSelectedType(type)}
-                className={`min-h-[44px] rounded-lg border px-3.5 text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                className={`min-h-[44px] rounded-[var(--radius-sm)] border px-3.5 text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   selectedType === type
                     ? 'border-[var(--accent)] text-[var(--accent)]'
                     : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]'

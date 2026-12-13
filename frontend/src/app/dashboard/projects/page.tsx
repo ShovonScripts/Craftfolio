@@ -179,7 +179,7 @@ export default function DashboardProjectsPage() {
       {editorOpen && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-xl border border-amber-400/30 bg-zinc-900/80 p-5 sm:p-6"
+          className="space-y-4 rounded-lg border border-amber-400/30 bg-zinc-900/80 p-5 sm:p-6"
         >
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-zinc-100">
@@ -410,7 +410,7 @@ export default function DashboardProjectsPage() {
           {projects.map((project) => (
             <li
               key={project.ulid}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 transition-colors hover:border-zinc-700"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 transition-colors hover:border-zinc-700"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -418,7 +418,7 @@ export default function DashboardProjectsPage() {
                     {project.title}
                   </p>
                   {project.is_featured && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-medium text-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-medium text-amber-300">
                       <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
                       {t.featuredLabel}
                     </span>

@@ -38,7 +38,7 @@
         .card {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 14px;
+            border-radius: 8px;
             padding: 20px;
             margin-bottom: 16px;
         }
@@ -48,7 +48,7 @@
         input, select {
             width: 100%;
             min-height: 44px;
-            border-radius: 8px;
+            border-radius: 6px;
             border: 1px solid var(--border);
             background: var(--bg);
             color: var(--fg);
@@ -61,7 +61,7 @@
         }
         .btn {
             min-height: 44px;
-            border-radius: 999px;
+            border-radius: 6px;
             border: none;
             padding: 0 20px;
             font-size: 14px;
@@ -82,7 +82,7 @@
             align-items: center;
             gap: 6px;
             border: 1px solid var(--border);
-            border-radius: 999px;
+            border-radius: 4px;
             padding: 4px 10px;
             font-size: 12px;
         }

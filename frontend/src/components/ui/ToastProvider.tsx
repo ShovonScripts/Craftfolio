@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             role="status"
-            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-xl backdrop-blur-md ${
+            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm shadow-xl backdrop-blur-md ${
               item.variant === 'success'
                 ? 'border-emerald-500/40 bg-zinc-900/95 text-emerald-300'
                 : item.variant === 'error'

@@ -58,7 +58,7 @@ function ResetPasswordForm() {
 
   if (!token || !email) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 text-center sm:p-8">
+      <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 p-6 text-center sm:p-8">
         <p role="alert" className="text-sm text-red-400">
           {t.invalidResetLink}
         </p>
@@ -73,7 +73,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl sm:p-8">
+    <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl sm:p-8">
       <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
         {t.resetTitle}
       </h1>
@@ -160,7 +160,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-8 text-center text-sm text-zinc-400">
+        <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 p-8 text-center text-sm text-zinc-400">
           {messages.common.loading}
         </div>
       }

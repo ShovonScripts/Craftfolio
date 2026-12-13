@@ -259,7 +259,7 @@ export default function DashboardPortfolioPage() {
       </div>
 
       {themes.length > 0 && (
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
+        <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-5">
           <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
             {t.themeTitle}
           </p>
@@ -308,7 +308,7 @@ export default function DashboardPortfolioPage() {
       {portfolio && (
         <form
           onSubmit={handleProfileSubmit}
-          className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5"
+          className="space-y-4 rounded-lg border border-zinc-800 bg-zinc-900/60 p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
@@ -501,7 +501,7 @@ export default function DashboardPortfolioPage() {
       )}
 
       {presets.length > 0 && (
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
+        <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
@@ -572,7 +572,7 @@ export default function DashboardPortfolioPage() {
           return (
             <li
               key={section.type}
-              className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 transition-colors hover:border-zinc-700"
+              className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 transition-colors hover:border-zinc-700"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button

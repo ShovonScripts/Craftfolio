@@ -10,16 +10,16 @@ export default function Loading() {
           <div className="h-6 w-36 animate-pulse rounded-md bg-zinc-800/70" />
           <div className="flex gap-3">
             <div className="h-9 w-20 animate-pulse rounded-lg bg-zinc-800/60" />
-            <div className="h-9 w-24 animate-pulse rounded-full bg-zinc-800/80" />
+            <div className="h-9 w-24 animate-pulse rounded bg-zinc-800/80" />
           </div>
         </div>
         <div className="space-y-5 pt-20">
           <div className="h-3 w-44 animate-pulse rounded bg-zinc-800/70" />
-          <div className="h-16 max-w-3xl animate-pulse rounded-xl bg-zinc-800/70 sm:h-24" />
+          <div className="h-16 max-w-3xl animate-pulse rounded-md bg-zinc-800/70 sm:h-24" />
           <div className="h-5 max-w-xl animate-pulse rounded bg-zinc-800/60" />
           <div className="flex gap-3 pt-4">
-            <div className="h-11 w-40 animate-pulse rounded-full bg-zinc-800/80" />
-            <div className="h-11 w-32 animate-pulse rounded-full bg-zinc-800/60" />
+            <div className="h-11 w-40 animate-pulse rounded bg-zinc-800/80" />
+            <div className="h-11 w-32 animate-pulse rounded bg-zinc-800/60" />
           </div>
         </div>
       </div>

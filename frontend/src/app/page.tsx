@@ -90,13 +90,13 @@ export default async function HomePage() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/login"
-            className="inline-flex min-h-[44px] items-center rounded-full bg-[#E5B454] px-6 text-sm font-semibold text-[#0A0A0B] hover:opacity-90"
+            className="inline-flex min-h-[44px] items-center rounded-md bg-[#E5B454] px-6 text-sm font-semibold text-[#0A0A0B] hover:opacity-90"
           >
             {t.signInCta}
           </Link>
           <Link
             href="/setup"
-            className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-700 px-6 text-sm font-medium text-zinc-200 hover:border-zinc-500"
+            className="inline-flex min-h-[44px] items-center rounded-md border border-zinc-700 px-6 text-sm font-medium text-zinc-200 hover:border-zinc-500"
           >
             {t.setupCta}
           </Link>

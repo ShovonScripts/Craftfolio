@@ -85,7 +85,7 @@ export function HeroSection({ portfolio, section }: SectionProps) {
           <MagneticButton>
             <Link
               href="/work"
-              className="group inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--accent)] px-7 text-sm font-semibold text-[var(--accent-fg)] transition-all duration-200 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+              className="group inline-flex min-h-[48px] items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-7 text-sm font-semibold text-[var(--accent-fg)] transition-all duration-200 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
             >
               <span>{t.heroCtaPrimary}</span>
               <ArrowUpRight
@@ -96,7 +96,7 @@ export function HeroSection({ portfolio, section }: SectionProps) {
           </MagneticButton>
           <Link
             href="/#contact"
-            className="inline-flex min-h-[48px] items-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-7 text-sm font-medium text-[var(--fg)] transition-all duration-200 hover:border-[var(--accent)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="inline-flex min-h-[48px] items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-elevated)] px-7 text-sm font-medium text-[var(--fg)] transition-all duration-200 hover:border-[var(--accent)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             {t.heroCtaSecondary}
           </Link>
