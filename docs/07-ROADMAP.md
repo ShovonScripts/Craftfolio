@@ -12,7 +12,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 ## Phase 1 — MVP (core value, cPanel-ready)
 - [x] Migrations + models + seeders for all tables in `03-DATABASE.md`
 - [x] Client provisioning command (`php artisan craftfolio:setup`) to configure buyer name, email, password, niche & theme
-- [ ] Owner auth endpoints + login / forgot-password UI (no public registration)
+- [x] Owner auth endpoints + login / forgot-password UI (no public registration)
 - [ ] Initial setup / profile wizard (`/setup`)
 - [ ] Media service: image upload, queued variants (GD/Imagick, database queue) + blurhash, `media_assets` API
 - [ ] oEmbed endpoint for YouTube/Vimeo

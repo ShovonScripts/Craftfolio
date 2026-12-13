@@ -31,3 +31,41 @@ export interface HealthStatus {
   status: string;
   version: string;
 }
+
+export interface UserSummary {
+  ulid: string;
+  name: string;
+  email: string;
+  role: 'owner' | 'admin';
+}
+
+export interface PortfolioSummary {
+  ulid: string;
+  display_name: string;
+  headline: string | null;
+  is_published: boolean;
+  niche: string | null;
+  theme: string | null;
+}
+
+export interface MeData {
+  user: UserSummary;
+  portfolio: PortfolioSummary | null;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+  remember?: boolean;
+}
+
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+}

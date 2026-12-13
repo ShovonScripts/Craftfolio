@@ -3,13 +3,37 @@
     "appName": "CraftFolio",
     "loading": "Loading...",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "backToPortfolio": "Back to portfolio"
   },
   "auth": {
-    "loginTitle": "Sign in to CraftFolio",
+    "loginTitle": "Sign in to your studio",
+    "loginSubtitle": "Manage your portfolio, projects, and inquiries.",
     "email": "Email",
+    "emailPlaceholder": "you@example.com",
     "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "rememberMe": "Keep me signed in",
     "signIn": "Sign in",
-    "forgotPassword": "Forgot password?"
+    "signingIn": "Signing in...",
+    "forgotPassword": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotSubtitle": "Enter your owner email and we will send you a reset link.",
+    "sendResetLink": "Send reset link",
+    "sending": "Sending...",
+    "backToLogin": "Back to sign in",
+    "resetTitle": "Choose a new password",
+    "resetSubtitle": "Enter a strong password for your owner account.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "resetPassword": "Reset password",
+    "resetting": "Resetting...",
+    "resetSuccess": "Password updated. You can now sign in.",
+    "invalidResetLink": "This reset link is missing required parameters."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back",
+    "signOut": "Sign out"
   }
 }
