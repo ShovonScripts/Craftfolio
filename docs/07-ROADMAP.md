@@ -3,14 +3,14 @@
 Pick the **first unchecked task** in the earliest unfinished phase. One task = one PR. Mark done by checking the box.
 
 ## Phase 0 — Foundation
-- [ ] Monorepo scaffold: `/backend` (Laravel 11), `/frontend` (Next.js 15 + TS + Tailwind), root README
-- [ ] Local dev environment (MySQL 8 / MariaDB, PHP 8.3, database queue, Mailpit/SMTP; optional Docker Compose)
-- [ ] CI (GitHub Actions): backend tests + pint, frontend lint/typecheck/build
-- [ ] Sanctum SPA auth wired between Next.js and Laravel (CSRF + cookies, CORS)
-- [ ] Shared conventions: API Resource base, error handler, Pest setup, ESLint/Prettier
+- [x] Monorepo scaffold: `/backend` (Laravel 11), `/frontend` (Next.js 15 + TS + Tailwind), root README
+- [x] Local dev environment (MySQL 8 / MariaDB, PHP 8.3, database queue, Mailpit/SMTP; optional Docker Compose)
+- [x] CI (GitHub Actions): backend tests + pint, frontend lint/typecheck/build
+- [x] Sanctum SPA auth wired between Next.js and Laravel (CSRF + cookies, CORS)
+- [x] Shared conventions: API Resource base, error handler, Pest setup, ESLint/Prettier
 
 ## Phase 1 — MVP (core value, cPanel-ready)
-- [ ] Migrations + models + seeders for all tables in `03-DATABASE.md`
+- [x] Migrations + models + seeders for all tables in `03-DATABASE.md`
 - [ ] Client provisioning command (`php artisan craftfolio:setup`) to configure buyer name, email, password, niche & theme
 - [ ] Owner auth endpoints + login / forgot-password UI (no public registration)
 - [ ] Initial setup / profile wizard (`/setup`)

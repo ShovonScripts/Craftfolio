@@ -1,0 +1,15 @@
+{
+  "common": {
+    "appName": "CraftFolio",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "auth": {
+    "loginTitle": "Sign in to CraftFolio",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "forgotPassword": "Forgot password?"
+  }
+}
