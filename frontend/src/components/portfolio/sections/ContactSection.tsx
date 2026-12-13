@@ -1,23 +1,20 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { useState, type FormEvent } from 'react';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import { apiFetch } from '@/lib/api';
 import messages from '@/messages/en.json';
 import type { PublicPortfolio, SectionItem } from '@/types/api';
 
-const contactSchema = z.object({
-  name: z.string().min(2).max(120),
-  email: z.string().email().max(190),
-  subject: z.string().max(200).optional(),
-  message: z.string().min(10).max(5000),
-  website: z.string().max(0).optional(),
-});
+interface ContactErrors {
+  name?: string;
+  email?: string;
+  subject?: string;
+  message?: string;
+  root?: string;
+}
 
-type ContactFormValues = z.infer<typeof contactSchema>;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function ContactSection({
   portfolio,
@@ -37,38 +34,76 @@ export function ContactSection({
       ? section.content.subheading
       : t.contactSubtitle;
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setError,
-    formState: { errors },
-  } = useForm<ContactFormValues>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: { name: '', email: '', subject: '', message: '', website: '' },
-  });
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
+  const [errors, setErrors] = useState<ContactErrors>({});
+  const [isPending, setIsPending] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
-  const mutation = useMutation({
-    mutationFn: (values: ContactFormValues) =>
-      apiFetch('/public/portfolio/contact', {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsSuccess(false);
+
+    const nextErrors: ContactErrors = {};
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedSubject = subject.trim();
+    const trimmedMessage = message.trim();
+
+    if (trimmedName.length < 2 || trimmedName.length > 120) {
+      nextErrors.name = 'Name must be between 2 and 120 characters.';
+    }
+    if (!EMAIL_PATTERN.test(trimmedEmail) || trimmedEmail.length > 190) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (trimmedSubject.length > 200) {
+      nextErrors.subject = 'Subject must be 200 characters or fewer.';
+    }
+    if (trimmedMessage.length < 10 || trimmedMessage.length > 5000) {
+      nextErrors.message = 'Message must be between 10 and 5000 characters.';
+    }
+    if (website.length > 0) {
+      return;
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setErrors({});
+    setIsPending(true);
+    try {
+      await apiFetch('/public/portfolio/contact', {
         method: 'POST',
-        body: JSON.stringify(values),
-      }),
-    onSuccess: () => {
-      reset();
-    },
-    onError: (err) => {
-      setError('root', {
-        message: err instanceof Error ? err.message : 'Unable to send message',
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          subject: trimmedSubject || undefined,
+          message: trimmedMessage,
+          website,
+        }),
       });
-    },
-  });
+      setName('');
+      setEmail('');
+      setSubject('');
+      setMessage('');
+      setWebsite('');
+      setIsSuccess(true);
+    } catch (err) {
+      setErrors({
+        root: err instanceof Error ? err.message : 'Unable to send message',
+      });
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
-    <section
-      id="contact"
-      className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
-    >
+    <section id="contact" className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
       <div className="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-12">
         <ScrollReveal className="lg:col-span-5">
           <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-5xl">
@@ -90,11 +125,11 @@ export function ContactSection({
 
         <ScrollReveal className="lg:col-span-7" delay={0.08}>
           <form
-            onSubmit={handleSubmit((values) => mutation.mutate(values))}
+            onSubmit={handleSubmit}
             className="space-y-4 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8"
             noValidate
           >
-            {mutation.isSuccess && (
+            {isSuccess && (
               <div
                 role="status"
                 className="rounded-lg border border-emerald-600/50 bg-emerald-500/15 px-4 py-3 text-sm font-medium text-[var(--fg)]"
@@ -103,23 +138,25 @@ export function ContactSection({
               </div>
             )}
 
-            {errors.root?.message && (
+            {errors.root && (
               <div
                 role="alert"
                 className="rounded-lg border border-red-600/50 bg-red-500/15 px-4 py-3 text-sm font-medium text-[var(--fg)]"
               >
-                {errors.root.message}
+                {errors.root}
               </div>
             )}
 
             {/* Honeypot */}
             <input
               type="text"
+              name="website"
               tabIndex={-1}
               autoComplete="off"
               aria-hidden="true"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
               className="hidden"
-              {...register('website')}
             />
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -133,20 +170,21 @@ export function ContactSection({
                 <input
                   id="contact-name"
                   type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={
-                    errors.name?.message ? 'contact-name-error' : undefined
+                    errors.name ? 'contact-name-error' : undefined
                   }
-                  {...register('name')}
                   className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 />
-                {errors.name?.message && (
+                {errors.name && (
                   <p
                     id="contact-name-error"
                     role="alert"
                     className="mt-1 text-xs font-medium text-red-500"
                   >
-                    {errors.name.message}
+                    {errors.name}
                   </p>
                 )}
               </div>
@@ -161,20 +199,21 @@ export function ContactSection({
                 <input
                   id="contact-email"
                   type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={
-                    errors.email?.message ? 'contact-email-error' : undefined
+                    errors.email ? 'contact-email-error' : undefined
                   }
-                  {...register('email')}
                   className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 />
-                {errors.email?.message && (
+                {errors.email && (
                   <p
                     id="contact-email-error"
                     role="alert"
                     className="mt-1 text-xs font-medium text-red-500"
                   >
-                    {errors.email.message}
+                    {errors.email}
                   </p>
                 )}
               </div>
@@ -190,7 +229,8 @@ export function ContactSection({
               <input
                 id="contact-subject"
                 type="text"
-                {...register('subject')}
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
                 className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               />
             </div>
@@ -205,30 +245,31 @@ export function ContactSection({
               <textarea
                 id="contact-message"
                 rows={4}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
                 aria-invalid={Boolean(errors.message)}
                 aria-describedby={
-                  errors.message?.message ? 'contact-message-error' : undefined
+                  errors.message ? 'contact-message-error' : undefined
                 }
-                {...register('message')}
                 className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3.5 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               />
-              {errors.message?.message && (
+              {errors.message && (
                 <p
                   id="contact-message-error"
                   role="alert"
                   className="mt-1 text-xs font-medium text-red-500"
                 >
-                  {errors.message.message}
+                  {errors.message}
                 </p>
               )}
             </div>
 
             <button
               type="submit"
-              disabled={mutation.isPending}
+              disabled={isPending}
               className="min-h-[44px] rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)] disabled:opacity-60"
             >
-              {mutation.isPending ? t.contactSending : t.contactSend}
+              {isPending ? t.contactSending : t.contactSend}
             </button>
           </form>
         </ScrollReveal>

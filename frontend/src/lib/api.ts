@@ -49,8 +49,10 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const { tags, revalidate, headers: customHeaders, method = 'GET', ...rest } = options;
 
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const isPublicEndpoint = normalizedPath.startsWith('/public/');
   const isMutating = !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase());
-  if (isMutating && typeof window !== 'undefined') {
+  if (isMutating && !isPublicEndpoint && typeof window !== 'undefined') {
     await ensureCsrfCookie();
   }
 
@@ -62,12 +64,11 @@ export async function apiFetch<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const xsrfToken = getCookie('XSRF-TOKEN');
+  const xsrfToken = !isPublicEndpoint ? getCookie('XSRF-TOKEN') : null;
   if (xsrfToken && !headers.has('X-XSRF-TOKEN')) {
     headers.set('X-XSRF-TOKEN', xsrfToken);
   }
 
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const url = `${API_BASE_URL}/api/v1${normalizedPath}`;
 
   const nextConfig =
@@ -77,7 +78,7 @@ export async function apiFetch<T>(
 
   const response = await fetch(url, {
     method,
-    credentials: 'include',
+    credentials: isPublicEndpoint ? 'omit' : 'include',
     headers,
     ...nextConfig,
     ...rest,
