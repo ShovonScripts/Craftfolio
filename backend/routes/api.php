@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\ProjectController;
+use App\Http\Controllers\Api\V1\SectionController;
 use App\Http\Controllers\Api\V1\TagController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +38,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/portfolio', [PortfolioController::class, 'show']);
     Route::post('/portfolio', [PortfolioController::class, 'store']);
     Route::patch('/portfolio', [PortfolioController::class, 'update']);
+    Route::get('/portfolio/sections', [SectionController::class, 'index']);
+    Route::put('/portfolio/sections', [SectionController::class, 'update']);
 
     Route::prefix('media')->group(function () {
         Route::middleware('throttle:uploads')->group(function () {

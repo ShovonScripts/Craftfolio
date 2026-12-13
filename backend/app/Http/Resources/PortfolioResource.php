@@ -27,12 +27,7 @@ class PortfolioResource extends ApiResource
             'published_at' => $this->published_at?->toIso8601String(),
             'niche' => $this->whenLoaded('niche', fn () => new NicheResource($this->niche)),
             'theme' => $this->whenLoaded('theme', fn () => new ThemeResource($this->theme)),
-            'sections' => $this->whenLoaded('sections', fn () => $this->sections->map(fn ($section) => [
-                'type' => $section->type->value,
-                'position' => $section->position,
-                'is_visible' => (bool) $section->is_visible,
-                'content' => $section->content ?? [],
-            ])->values()),
+            'sections' => $this->whenLoaded('sections', fn () => SectionResource::collection($this->sections)),
         ];
     }
 }

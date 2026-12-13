@@ -63,6 +63,23 @@
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome back",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "navOverview": "Overview",
+    "navPortfolio": "Portfolio & Sections"
+  },
+  "sectionsBuilder": {
+    "title": "Sections Builder",
+    "subtitle": "Toggle visibility, reorder sections, and customize section headings.",
+    "saveOrder": "Save sections",
+    "saving": "Saving...",
+    "saved": "Sections saved.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "visible": "Visible",
+    "hidden": "Hidden",
+    "headingLabel": "Heading",
+    "headingPlaceholder": "Optional custom heading",
+    "subheadingLabel": "Subheading",
+    "subheadingPlaceholder": "Optional subheading"
   }
 }

@@ -3,6 +3,7 @@ import type {
   ApiResponse,
   Niche,
   Portfolio,
+  SectionItem,
   SetupPortfolioPayload,
   Theme,
   UpdatePortfolioPayload,
@@ -39,6 +40,21 @@ export async function updateOwnerPortfolio(
   const res = await apiFetch<ApiResponse<Portfolio>>('/portfolio', {
     method: 'PATCH',
     body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function fetchSections(): Promise<SectionItem[]> {
+  const res = await apiFetch<ApiResponse<SectionItem[]>>('/portfolio/sections');
+  return res.data;
+}
+
+export async function updateSections(
+  sections: SectionItem[],
+): Promise<SectionItem[]> {
+  const res = await apiFetch<ApiResponse<SectionItem[]>>('/portfolio/sections', {
+    method: 'PUT',
+    body: JSON.stringify({ sections }),
   });
   return res.data;
 }
