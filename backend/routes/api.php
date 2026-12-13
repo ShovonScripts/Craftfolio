@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\BeforeAfterPairController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ClientController;
+use App\Http\Controllers\Api\V1\ContactMessageController;
 use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\ProjectController;
@@ -32,6 +33,8 @@ Route::prefix('public')->group(function () {
     Route::get('/portfolio', [PublicPortfolioController::class, 'show']);
     Route::get('/portfolio/projects', [PublicPortfolioController::class, 'projects']);
     Route::get('/portfolio/projects/{slug}', [PublicPortfolioController::class, 'project']);
+    Route::post('/portfolio/contact', [ContactMessageController::class, 'submit'])
+        ->middleware('throttle:contact');
     Route::get('/sitemap', [PublicPortfolioController::class, 'sitemap']);
 });
 
@@ -80,6 +83,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/categories/reorder', [CategoryController::class, 'reorder']);
     Route::apiResource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::apiResource('tags', TagController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    Route::get('/messages', [ContactMessageController::class, 'index']);
+    Route::patch('/messages/{contactMessage}', [ContactMessageController::class, 'update']);
+    Route::delete('/messages/{contactMessage}', [ContactMessageController::class, 'destroy']);
 
     foreach ([
         'services' => ServiceController::class,
