@@ -331,7 +331,7 @@ export default function DashboardProjectsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-amber-400 px-4 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t.quickCreateProject}
@@ -340,16 +340,16 @@ export default function DashboardProjectsPage() {
       />
 
       {editorOpen && (
-        <div className="space-y-5 rounded-lg border border-amber-400/30 bg-zinc-900/80 p-5 sm:p-6">
+        <div className="space-y-5 rounded-lg border border-[var(--accent)]/40 bg-[var(--bg-elevated)] p-5 sm:p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-zinc-100">
+            <h2 className="text-base font-semibold text-[var(--fg)]">
               {form.ulid ? `Edit: ${form.title}` : t.quickCreateProject}
             </h2>
             <button
               type="button"
               aria-label={t.closeEditor}
               onClick={() => setEditorOpen(false)}
-              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-zinc-800 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[var(--border)] text-[var(--fg-muted)] hover:bg-[var(--bg)] hover:text-[var(--fg)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -360,7 +360,7 @@ export default function DashboardProjectsPage() {
               <div>
                 <label
                   htmlFor="proj-title"
-                  className="block text-xs font-medium text-zinc-400"
+                  className="block text-xs font-medium text-[var(--fg-muted)]"
                 >
                   Title
                 </label>
@@ -369,14 +369,14 @@ export default function DashboardProjectsPage() {
                   required
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="proj-type"
-                  className="block text-xs font-medium text-zinc-400"
+                  className="block text-xs font-medium text-[var(--fg-muted)]"
                 >
                   Format
                 </label>
@@ -389,7 +389,7 @@ export default function DashboardProjectsPage() {
                       type: e.target.value as 'video' | 'gallery' | 'case_study',
                     })
                   }
-                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   <option value="video">Video</option>
                   <option value="gallery">Gallery</option>
@@ -400,7 +400,7 @@ export default function DashboardProjectsPage() {
               <div>
                 <label
                   htmlFor="proj-cat"
-                  className="block text-xs font-medium text-zinc-400"
+                  className="block text-xs font-medium text-[var(--fg-muted)]"
                 >
                   Category
                 </label>
@@ -410,7 +410,7 @@ export default function DashboardProjectsPage() {
                   onChange={(e) =>
                     setForm({ ...form, category_id: e.target.value })
                   }
-                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   <option value="">Uncategorized</option>
                   {categories.map((cat) => (
@@ -424,7 +424,7 @@ export default function DashboardProjectsPage() {
               <div>
                 <label
                   htmlFor="proj-new-cat"
-                  className="block text-xs font-medium text-zinc-400"
+                  className="block text-xs font-medium text-[var(--fg-muted)]"
                 >
                   Quick Add Category
                 </label>
@@ -434,13 +434,13 @@ export default function DashboardProjectsPage() {
                     value={newCategoryName}
                     onChange={(e) => setNewCategoryName(e.target.value)}
                     placeholder="e.g. Commercial"
-                    className="min-h-[44px] flex-1 rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                    className="min-h-[44px] flex-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   />
                   <button
                     type="button"
                     disabled={!newCategoryName.trim() || categoryMutation.isPending}
                     onClick={() => categoryMutation.mutate(newCategoryName.trim())}
-                    className="min-h-[44px] rounded-md border border-zinc-700 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+                    className="min-h-[44px] rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/50 disabled:opacity-50"
                   >
                     Add
                   </button>
@@ -450,7 +450,7 @@ export default function DashboardProjectsPage() {
               <div>
                 <label
                   htmlFor="proj-client"
-                  className="block text-xs font-medium text-zinc-400"
+                  className="block text-xs font-medium text-[var(--fg-muted)]"
                 >
                   Client
                 </label>
@@ -460,7 +460,7 @@ export default function DashboardProjectsPage() {
                   onChange={(e) =>
                     setForm({ ...form, client_name: e.target.value })
                   }
-                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 />
               </div>
 
@@ -468,7 +468,7 @@ export default function DashboardProjectsPage() {
                 <div>
                   <label
                     htmlFor="proj-role"
-                    className="block text-xs font-medium text-zinc-400"
+                    className="block text-xs font-medium text-[var(--fg-muted)]"
                   >
                     Role
                   </label>
@@ -476,13 +476,13 @@ export default function DashboardProjectsPage() {
                     id="proj-role"
                     value={form.role}
                     onChange={(e) => setForm({ ...form, role: e.target.value })}
-                    className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                    className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="proj-year"
-                    className="block text-xs font-medium text-zinc-400"
+                    className="block text-xs font-medium text-[var(--fg-muted)]"
                   >
                     Year
                   </label>
@@ -491,7 +491,7 @@ export default function DashboardProjectsPage() {
                     type="number"
                     value={form.year}
                     onChange={(e) => setForm({ ...form, year: e.target.value })}
-                    className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                    className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   />
                 </div>
               </div>
@@ -499,7 +499,7 @@ export default function DashboardProjectsPage() {
               <div>
                 <label
                   htmlFor="proj-video"
-                  className="block text-xs font-medium text-zinc-400"
+                  className="block text-xs font-medium text-[var(--fg-muted)]"
                 >
                   Video URL (YouTube / Vimeo, optional)
                 </label>
@@ -511,14 +511,14 @@ export default function DashboardProjectsPage() {
                     setForm({ ...form, video_url: e.target.value })
                   }
                   placeholder="https://vimeo.com/..."
-                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="proj-tools"
-                  className="block text-xs font-medium text-zinc-400"
+                  className="block text-xs font-medium text-[var(--fg-muted)]"
                 >
                   Tools (comma-separated)
                 </label>
@@ -527,14 +527,14 @@ export default function DashboardProjectsPage() {
                   value={form.tools}
                   onChange={(e) => setForm({ ...form, tools: e.target.value })}
                   placeholder="DaVinci Resolve, Premiere Pro"
-                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label
                   htmlFor="proj-summary"
-                  className="block text-xs font-medium text-zinc-400"
+                  className="block text-xs font-medium text-[var(--fg-muted)]"
                 >
                   Short Summary
                 </label>
@@ -544,14 +544,14 @@ export default function DashboardProjectsPage() {
                   onChange={(e) =>
                     setForm({ ...form, summary: e.target.value })
                   }
-                  className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label
                   htmlFor="proj-desc"
-                  className="block text-xs font-medium text-zinc-400"
+                  className="block text-xs font-medium text-[var(--fg-muted)]"
                 >
                   Case Study / Full Description
                 </label>
@@ -562,14 +562,14 @@ export default function DashboardProjectsPage() {
                   onChange={(e) =>
                     setForm({ ...form, description: e.target.value })
                   }
-                  className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 p-3 text-sm text-zinc-100"
+                  className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 border-t border-zinc-800 pt-4">
+            <div className="flex flex-wrap items-center gap-4 border-t border-[var(--border)] pt-4">
               {form.cover_preview && (
-                <div className="relative h-14 w-24 overflow-hidden rounded border border-zinc-700">
+                <div className="relative h-14 w-24 overflow-hidden rounded border border-[var(--border)]">
                   <Image
                     src={form.cover_preview}
                     alt="Cover preview"
@@ -579,7 +579,7 @@ export default function DashboardProjectsPage() {
                   />
                 </div>
               )}
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3.5 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{uploadingCover ? 'Uploading...' : 'Upload cover (16:9)'}</span>
                 <input
@@ -591,7 +591,7 @@ export default function DashboardProjectsPage() {
                 />
               </label>
 
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3.5 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
                   {uploadingPreview ? 'Uploading...' : 'Upload hover video'}
@@ -605,7 +605,7 @@ export default function DashboardProjectsPage() {
                 />
               </label>
               {form.preview_media_ulid && (
-                <span className="font-mono text-xs text-emerald-400">
+                <span className="font-mono text-xs text-emerald-500">
                   Hover video ready
                 </span>
               )}
@@ -613,25 +613,25 @@ export default function DashboardProjectsPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
               <div className="flex flex-wrap items-center gap-5">
-                <label className="flex items-center gap-2 text-xs text-zinc-300">
+                <label className="flex items-center gap-2 text-xs text-[var(--fg)]">
                   <input
                     type="checkbox"
                     checked={form.is_featured}
                     onChange={(e) =>
                       setForm({ ...form, is_featured: e.target.checked })
                     }
-                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                    className="h-4 w-4 rounded border-[var(--border)] bg-[var(--bg)] accent-[var(--accent)]"
                   />
                   <span>{t.featuredLabel}</span>
                 </label>
-                <label className="flex items-center gap-2 text-xs text-zinc-300">
+                <label className="flex items-center gap-2 text-xs text-[var(--fg)]">
                   <input
                     type="checkbox"
                     checked={form.is_published}
                     onChange={(e) =>
                       setForm({ ...form, is_published: e.target.checked })
                     }
-                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                    className="h-4 w-4 rounded border-[var(--border)] bg-[var(--bg)] accent-[var(--accent)]"
                   />
                   <span>{t.publishedBadge}</span>
                 </label>
@@ -640,7 +640,7 @@ export default function DashboardProjectsPage() {
               <button
                 type="submit"
                 disabled={saveMutation.isPending}
-                className="min-h-[44px] rounded-md bg-amber-400 px-5 text-sm font-semibold text-zinc-950 hover:bg-amber-300 disabled:opacity-60"
+                className="min-h-[44px] rounded-md bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-60"
               >
                 {saveMutation.isPending ? messages.common.loading : t.saveProject}
               </button>
@@ -648,13 +648,13 @@ export default function DashboardProjectsPage() {
           </form>
 
           {form.ulid && (
-            <div className="space-y-4 border-t border-zinc-800 pt-4">
+            <div className="space-y-4 border-t border-[var(--border)] pt-4">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                  <p className="text-xs font-medium uppercase tracking-wider text-[var(--fg-muted)]">
                     Gallery Images ({activeDetail?.media_items?.length ?? 0})
                   </p>
-                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
                     <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
                       {uploadingGallery ? 'Uploading...' : 'Add gallery image'}
@@ -679,7 +679,7 @@ export default function DashboardProjectsPage() {
                       return (
                         <div
                           key={item.id}
-                          className="relative h-20 w-28 overflow-hidden rounded border border-zinc-700 bg-zinc-950"
+                          className="relative h-20 w-28 overflow-hidden rounded border border-[var(--border)] bg-[var(--bg)]"
                         >
                           {img && (
                             <Image
@@ -703,7 +703,7 @@ export default function DashboardProjectsPage() {
                                   queryKey: ['project', form.ulid],
                                 });
                               }}
-                              className="absolute right-1 top-1 rounded bg-black/80 p-1 text-zinc-200 hover:text-red-400"
+                              className="absolute right-1 top-1 rounded bg-black/80 p-1 text-white hover:text-red-400"
                             >
                               <X className="h-3 w-3" aria-hidden="true" />
                             </button>
@@ -715,8 +715,8 @@ export default function DashboardProjectsPage() {
                 )}
               </div>
 
-              <div className="border-t border-zinc-800/80 pt-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+              <div className="border-t border-[var(--border)] pt-4">
+                <p className="text-xs font-medium uppercase tracking-wider text-[var(--fg-muted)]">
                   Before / After Slider ({activeDetail?.before_after_pairs?.length ?? 0})
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -725,20 +725,20 @@ export default function DashboardProjectsPage() {
                     accept="image/*"
                     aria-label="Before image"
                     onChange={(e) => setBeforeFile(e.target.files?.[0] ?? null)}
-                    className="text-xs text-zinc-300 file:mr-2 file:rounded file:border file:border-zinc-700 file:bg-zinc-950 file:px-2.5 file:py-1.5 file:text-xs file:text-zinc-200"
+                    className="text-xs text-[var(--fg-muted)] file:mr-2 file:rounded file:border file:border-[var(--border)] file:bg-[var(--bg)] file:px-2.5 file:py-1.5 file:text-xs file:text-[var(--fg)]"
                   />
                   <input
                     type="file"
                     accept="image/*"
                     aria-label="After image"
                     onChange={(e) => setAfterFile(e.target.files?.[0] ?? null)}
-                    className="text-xs text-zinc-300 file:mr-2 file:rounded file:border file:border-zinc-700 file:bg-zinc-950 file:px-2.5 file:py-1.5 file:text-xs file:text-zinc-200"
+                    className="text-xs text-[var(--fg-muted)] file:mr-2 file:rounded file:border file:border-[var(--border)] file:bg-[var(--bg)] file:px-2.5 file:py-1.5 file:text-xs file:text-[var(--fg)]"
                   />
                   <button
                     type="button"
                     disabled={!beforeFile || !afterFile || uploadingBeforeAfter}
                     onClick={handleBeforeAfterAdd}
-                    className="min-h-[38px] rounded-md border border-zinc-700 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+                    className="min-h-[38px] rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/50 disabled:opacity-50"
                   >
                     {uploadingBeforeAfter ? 'Uploading...' : 'Add comparison'}
                   </button>
@@ -749,7 +749,7 @@ export default function DashboardProjectsPage() {
                     {activeDetail?.before_after_pairs?.map((pair) => (
                       <li
                         key={pair.id}
-                        className="flex items-center justify-between rounded border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-xs text-zinc-300"
+                        className="flex items-center justify-between rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--fg)]"
                       >
                         <span>
                           {pair.label_before} ↔ {pair.label_after}
@@ -762,7 +762,7 @@ export default function DashboardProjectsPage() {
                               queryKey: ['project', form.ulid],
                             });
                           }}
-                          className="text-zinc-400 hover:text-red-400"
+                          className="text-[var(--fg-muted)] hover:text-red-500"
                         >
                           Remove
                         </button>
@@ -795,21 +795,21 @@ export default function DashboardProjectsPage() {
           {projects.map((project, idx) => (
             <li
               key={project.ulid}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 transition-colors hover:border-zinc-700"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-4 transition-colors hover:border-[var(--accent)]/40"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="truncate font-medium text-zinc-100">
+                  <p className="truncate font-medium text-[var(--fg)]">
                     {project.title}
                   </p>
                   {project.is_featured && (
-                    <span className="inline-flex items-center gap-1 rounded border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-medium text-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded border border-[var(--accent)]/40 bg-[var(--accent)]/12 px-2 py-0.5 text-[10px] font-medium text-[var(--accent)]">
                       <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
                       {t.featuredLabel}
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 font-mono text-xs text-zinc-400">
+                <p className="mt-0.5 font-mono text-xs text-[var(--fg-muted)]">
                   {project.type.replace('_', ' ')}
                   {project.category ? ` · ${project.category.name}` : ''} · /
                   {project.slug}
@@ -827,7 +827,7 @@ export default function DashboardProjectsPage() {
                 {project.is_published && (
                   <Link
                     href={`/work/${project.slug}`}
-                    className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-zinc-800 px-3 text-xs font-medium text-zinc-300 hover:border-zinc-600 hover:text-zinc-100"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/50"
                   >
                     <span>View</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -836,7 +836,7 @@ export default function DashboardProjectsPage() {
                 <button
                   type="button"
                   onClick={() => openEdit(project)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-zinc-700 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/50"
                 >
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   {t.editProject}
@@ -851,8 +851,8 @@ export default function DashboardProjectsPage() {
                   }
                   className={`min-h-[40px] rounded-md border px-3 text-xs font-medium ${
                     project.is_published
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                      : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                      ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-500'
+                      : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
                   }`}
                 >
                   {project.is_published ? t.publishedBadge : t.draftBadge}
@@ -861,7 +861,7 @@ export default function DashboardProjectsPage() {
                   type="button"
                   aria-label={`${t.delete} ${project.title}`}
                   onClick={() => deleteMutation.mutate(project.ulid)}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-zinc-800 text-zinc-400 hover:border-red-500/40 hover:text-red-400"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[var(--border)] text-[var(--fg-muted)] hover:border-red-500/40 hover:text-red-500"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>

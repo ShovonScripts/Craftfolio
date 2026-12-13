@@ -50,12 +50,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             role="status"
-            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm shadow-xl backdrop-blur-md ${
+            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-lg border bg-[var(--bg-elevated)]/95 px-4 py-3 text-sm shadow-xl backdrop-blur-md ${
               item.variant === 'success'
-                ? 'border-emerald-500/40 bg-zinc-900/95 text-emerald-300'
+                ? 'border-emerald-500/40 text-emerald-500'
                 : item.variant === 'error'
-                  ? 'border-red-500/40 bg-zinc-900/95 text-red-300'
-                  : 'border-zinc-700 bg-zinc-900/95 text-zinc-100'
+                  ? 'border-red-500/40 text-red-500'
+                  : 'border-[var(--border)] text-[var(--fg)]'
             }`}
           >
             <span>{item.message}</span>
@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               aria-label="Dismiss notification"
               onClick={() => dismiss(item.id)}
-              className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+              className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-md text-[var(--fg-muted)] hover:bg-[var(--border)]/40 hover:text-[var(--fg)]"
             >
               <X className="h-4 w-4" />
             </button>

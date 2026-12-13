@@ -142,7 +142,7 @@ export default function DashboardClientsPage() {
               setForm(EMPTY_FORM);
               setOpen(true);
             }}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-amber-400 px-4 text-sm font-semibold text-zinc-950 hover:bg-amber-300"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-fg)] hover:opacity-90"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add client
@@ -153,17 +153,17 @@ export default function DashboardClientsPage() {
       {open && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-lg border border-amber-400/30 bg-zinc-900/80 p-5"
+          className="space-y-4 rounded-lg border border-[var(--accent)]/40 bg-[var(--bg-elevated)] p-5"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-zinc-100">
+            <h2 className="text-base font-semibold text-[var(--fg)]">
               {form.id ? `Edit: ${form.name}` : 'Add client'}
             </h2>
             <button
               type="button"
               aria-label="Close"
               onClick={() => setOpen(false)}
-              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-zinc-800 text-zinc-400 hover:bg-zinc-800"
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[var(--border)] text-[var(--fg-muted)] hover:bg-[var(--bg)] hover:text-[var(--fg)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -171,7 +171,7 @@ export default function DashboardClientsPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="cl-name" className="block text-xs text-zinc-400">
+              <label htmlFor="cl-name" className="block text-xs text-[var(--fg-muted)]">
                 Client Name
               </label>
               <input
@@ -180,12 +180,12 @@ export default function DashboardClientsPage() {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Aura Films"
-                className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               />
             </div>
 
             <div>
-              <label htmlFor="cl-url" className="block text-xs text-zinc-400">
+              <label htmlFor="cl-url" className="block text-xs text-[var(--fg-muted)]">
                 Website URL (optional)
               </label>
               <input
@@ -194,14 +194,14 @@ export default function DashboardClientsPage() {
                 value={form.url}
                 onChange={(e) => setForm({ ...form, url: e.target.value })}
                 placeholder="https://example.com"
-                className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               />
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             <div className="flex items-center gap-3">
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3.5 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{uploading ? 'Uploading...' : 'Upload logo (optional)'}</span>
                 <input
@@ -213,7 +213,7 @@ export default function DashboardClientsPage() {
                 />
               </label>
               {form.logo_media_ulid && (
-                <span className="font-mono text-xs text-emerald-400">
+                <span className="font-mono text-xs text-emerald-500">
                   Logo attached
                 </span>
               )}
@@ -221,7 +221,7 @@ export default function DashboardClientsPage() {
             <button
               type="submit"
               disabled={saveMutation.isPending}
-              className="min-h-[44px] rounded-md bg-amber-400 px-5 text-sm font-semibold text-zinc-950 hover:bg-amber-300 disabled:opacity-60"
+              className="min-h-[44px] rounded-md bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-60"
             >
               {saveMutation.isPending ? 'Saving...' : 'Save client'}
             </button>
@@ -250,12 +250,12 @@ export default function DashboardClientsPage() {
           {items.map((item, idx) => (
             <li
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-zinc-800 bg-zinc-900/60 p-4"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-4"
             >
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-zinc-100">{item.name}</p>
+                <p className="font-medium text-[var(--fg)]">{item.name}</p>
                 {item.url && (
-                  <p className="mt-0.5 truncate font-mono text-xs text-zinc-400">
+                  <p className="mt-0.5 truncate font-mono text-xs text-[var(--fg-muted)]">
                     {item.url}
                   </p>
                 )}
@@ -270,7 +270,7 @@ export default function DashboardClientsPage() {
                 <button
                   type="button"
                   onClick={() => openEdit(item)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-zinc-700 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/50"
                 >
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   Edit
@@ -279,7 +279,7 @@ export default function DashboardClientsPage() {
                   type="button"
                   aria-label={`Delete ${item.name}`}
                   onClick={() => deleteMutation.mutate(item.id)}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-zinc-800 text-zinc-400 hover:border-red-500/40 hover:text-red-400"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[var(--border)] text-[var(--fg-muted)] hover:border-red-500/40 hover:text-red-500"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>

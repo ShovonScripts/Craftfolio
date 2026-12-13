@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { SoundProvider } from '@/components/portfolio/SoundProvider';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -32,6 +32,10 @@ import {
   publishPortfolio,
   unpublishPortfolio,
 } from '@/lib/portfolio';
+import {
+  applyDocumentTheme,
+  resolveThemePresentation,
+} from '@/lib/themeTokens';
 import messages from '@/messages/en.json';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -58,6 +62,25 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     queryFn: fetchOwnerPortfolio,
     enabled: Boolean(data?.portfolio),
   });
+
+  const presentation = useMemo(
+    () =>
+      resolveThemePresentation(
+        ownerPortfolio?.theme?.key ?? data?.portfolio?.theme,
+        ownerPortfolio?.theme?.config,
+        ownerPortfolio?.settings,
+      ),
+    [
+      ownerPortfolio?.theme?.key,
+      ownerPortfolio?.theme?.config,
+      ownerPortfolio?.settings,
+      data?.portfolio?.theme,
+    ],
+  );
+
+  useEffect(() => {
+    applyDocumentTheme(presentation);
+  }, [presentation]);
 
   useEffect(() => {
     if (isError) {
@@ -108,7 +131,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   if (isLoading || !data) {
     return (
-      <div className="min-h-screen bg-zinc-950 p-6 text-zinc-100">
+      <div
+        data-theme={presentation.themeKey}
+        style={presentation.style}
+        className="min-h-screen bg-[var(--bg)] p-6 text-[var(--fg)]"
+      >
         <div className="mx-auto max-w-5xl space-y-6">
           <Skeleton className="h-12 w-64" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -176,10 +203,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <div>
         <div className="flex items-center justify-between gap-2 px-2 pb-5">
           <div className="min-w-0">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-amber-400">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
               {messages.common.appName}
             </p>
-            <p className="mt-0.5 truncate text-sm font-medium text-zinc-100">
+            <p className="mt-0.5 truncate text-sm font-medium text-[var(--fg)]">
               {data.portfolio?.display_name ?? data.user.name}
             </p>
           </div>
@@ -187,8 +214,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <span
               className={`shrink-0 rounded px-2 py-0.5 text-[11px] font-medium ${
                 isPublished
-                  ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                  : 'border border-zinc-700 bg-zinc-800 text-zinc-400'
+                  ? 'border border-emerald-500/35 bg-emerald-500/15 text-emerald-500'
+                  : 'border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]'
               }`}
             >
               {isPublished ? t.publishedBadge : t.draftBadge}
@@ -199,7 +226,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <nav aria-label="Dashboard" className="space-y-5">
           {navGroups.map((group) => (
             <div key={group.label}>
-              <p className="px-3 pb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+              <p className="px-3 pb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--fg-muted)]">
                 {group.label}
               </p>
               <div className="space-y-0.5">
@@ -211,10 +238,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       key={item.href}
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex min-h-[40px] items-center justify-between gap-2 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                      className={`flex min-h-[40px] items-center justify-between gap-2 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                         active
-                          ? 'border-amber-400/30 bg-zinc-900 text-amber-300'
-                          : 'border-transparent text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100'
+                          ? 'border-[var(--accent)]/40 bg-[var(--accent)]/12 text-[var(--accent)]'
+                          : 'border-transparent text-[var(--fg-muted)] hover:bg-[var(--bg)]/70 hover:text-[var(--fg)]'
                       }`}
                     >
                       <span className="flex items-center gap-2.5 truncate">
@@ -222,7 +249,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                         <span className="truncate">{item.label}</span>
                       </span>
                       {'badge' in item && item.badge !== undefined && (
-                        <span className="rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-950">
+                        <span className="rounded bg-[var(--accent)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-fg)]">
                           {item.badge}
                         </span>
                       )}
@@ -235,16 +262,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </nav>
       </div>
 
-      <div className="mt-6 space-y-2 border-t border-zinc-800 pt-4">
+      <div className="mt-6 space-y-2 border-t border-[var(--border)] pt-4">
         {data.portfolio && (
           <button
             type="button"
             onClick={() => publishMutation.mutate(!isPublished)}
             disabled={publishMutation.isPending}
-            className={`min-h-[42px] w-full rounded-md px-3 text-sm font-semibold transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60 ${
+            className={`min-h-[42px] w-full rounded-md px-3 text-sm font-semibold transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60 ${
               isPublished
-                ? 'border border-zinc-700 text-zinc-200 hover:bg-zinc-900'
-                : 'bg-amber-400 text-zinc-950 hover:bg-amber-300'
+                ? 'border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] hover:border-[var(--accent)]/50'
+                : 'bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90'
             }`}
           >
             {isPublished ? t.unpublish : t.publish}
@@ -253,7 +280,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
         <Link
           href="/"
-          className="flex min-h-[42px] items-center justify-center gap-2 rounded-md border border-zinc-800 px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          className="flex min-h-[42px] items-center justify-center gap-2 rounded-md border border-[var(--border)] px-3 text-sm font-medium text-[var(--fg)] transition-colors hover:bg-[var(--bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <ExternalLink className="h-4 w-4" aria-hidden="true" />
           {t.viewSite}
@@ -263,7 +290,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           type="button"
           onClick={() => logoutMutation.mutate()}
           disabled={logoutMutation.isPending}
-          className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md border border-zinc-800 px-3 text-sm font-medium text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
+          className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md border border-[var(--border)] px-3 text-sm font-medium text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg)] hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           {t.signOut}
@@ -274,44 +301,48 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <SoundProvider settings={ownerPortfolio?.settings}>
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 lg:flex">
-      <a
-        href="#dashboard-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-amber-400 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-zinc-950"
+      <div
+        data-theme={presentation.themeKey}
+        style={presentation.style}
+        className="min-h-screen bg-[var(--bg)] font-sans text-[var(--fg)] selection:bg-[var(--accent)] selection:text-[var(--accent-fg)] lg:flex"
       >
-        Skip to content
-      </a>
-
-      {/* Mobile header */}
-      <header className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-3 lg:hidden">
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-amber-400">
-          {messages.common.appName}
-        </span>
-        <button
-          type="button"
-          aria-expanded={mobileOpen}
-          aria-label="Toggle navigation menu"
-          onClick={() => setMobileOpen((o) => !o)}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-zinc-800 text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        <a
+          href="#dashboard-main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--accent-fg)]"
         >
-          {mobileOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
-        </button>
-      </header>
+          Skip to content
+        </a>
 
-      {mobileOpen && (
-        <div className="border-b border-zinc-800 bg-zinc-950 lg:hidden">
-          {sidebarContent}
-        </div>
-      )}
+        {/* Mobile header */}
+        <header className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3 lg:hidden">
+          <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {messages.common.appName}
+          </span>
+          <button
+            type="button"
+            aria-expanded={mobileOpen}
+            aria-label="Toggle navigation menu"
+            onClick={() => setMobileOpen((o) => !o)}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-[var(--border)] text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </header>
 
-      {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-zinc-800 bg-zinc-950 lg:block">
-        <div className="sticky top-0 h-screen">{sidebarContent}</div>
-      </aside>
+        {mobileOpen && (
+          <div className="border-b border-[var(--border)] bg-[var(--bg-elevated)] lg:hidden">
+            {sidebarContent}
+          </div>
+        )}
+
+        {/* Desktop sidebar */}
+        <aside className="hidden w-64 shrink-0 border-r border-[var(--border)] bg-[var(--bg-elevated)] lg:block">
+          <div className="sticky top-0 h-screen">{sidebarContent}</div>
+        </aside>
 
       <main
         id="dashboard-main"

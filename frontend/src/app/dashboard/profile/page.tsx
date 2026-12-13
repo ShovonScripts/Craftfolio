@@ -142,20 +142,20 @@ export default function DashboardProfilePage() {
           <button
             type="submit"
             disabled={saveMutation.isPending}
-            className="min-h-[44px] rounded-md bg-amber-400 px-5 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
+            className="min-h-[44px] rounded-md bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60"
           >
             {saveMutation.isPending ? 'Saving...' : 'Save profile'}
           </button>
         }
       />
 
-      <section className="grid gap-6 rounded-lg border border-zinc-800 bg-zinc-900/60 p-5 sm:grid-cols-2">
+      <section className="grid gap-6 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:grid-cols-2">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+          <p className="text-xs font-medium uppercase tracking-wider text-[var(--fg-muted)]">
             Profile Photo / Avatar
           </p>
           <div className="mt-3 flex items-center gap-4">
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-zinc-700 bg-zinc-950">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg)]">
               {avatarPreview ? (
                 <Image
                   src={avatarPreview}
@@ -165,13 +165,13 @@ export default function DashboardProfilePage() {
                   className="object-cover"
                 />
               ) : (
-                <span className="flex h-full w-full items-center justify-center font-mono text-xs text-zinc-600">
+                <span className="flex h-full w-full items-center justify-center font-mono text-xs text-[var(--fg-muted)]">
                   1:1
                 </span>
               )}
             </div>
             <div className="flex flex-wrap gap-2">
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3.5 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{uploadingAvatar ? 'Uploading...' : 'Upload photo'}</span>
                 <input
@@ -189,7 +189,7 @@ export default function DashboardProfilePage() {
                     setAvatarUlid(null);
                     setAvatarPreview(null);
                   }}
-                  className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-zinc-800 px-3 text-xs text-zinc-400 hover:border-red-500/40 hover:text-red-400"
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-[var(--border)] px-3 text-xs text-[var(--fg-muted)] hover:border-red-500/40 hover:text-red-500"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Remove
@@ -200,11 +200,11 @@ export default function DashboardProfilePage() {
         </div>
 
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+          <p className="text-xs font-medium uppercase tracking-wider text-[var(--fg-muted)]">
             Hero Background Video (Optional MP4/WebM)
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-3.5 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+            <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{uploadingReel ? 'Uploading...' : 'Upload loop'}</span>
               <input
@@ -217,28 +217,28 @@ export default function DashboardProfilePage() {
             </label>
             {showreelMediaUlid && (
               <>
-                <span className="font-mono text-xs text-emerald-400">
+                <span className="font-mono text-xs text-emerald-500">
                   Video attached
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowreelMediaUlid(null)}
-                  className="text-xs text-zinc-400 hover:text-red-400"
+                  className="text-xs text-[var(--fg-muted)] hover:text-red-500"
                 >
                   Remove
                 </button>
               </>
             )}
           </div>
-          <p className="mt-2 text-xs text-zinc-500">
+          <p className="mt-2 text-xs text-[var(--fg-muted)]">
             Keep muted background loops short (3–5s) for fast loading.
           </p>
         </div>
       </section>
 
-      <section className="grid gap-4 rounded-lg border border-zinc-800 bg-zinc-900/60 p-5 sm:grid-cols-2">
+      <section className="grid gap-4 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="prof-name" className="block text-xs text-zinc-400">
+          <label htmlFor="prof-name" className="block text-xs text-[var(--fg-muted)]">
             Display Name / Studio
           </label>
           <input
@@ -246,14 +246,14 @@ export default function DashboardProfilePage() {
             required
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           />
         </div>
 
         <div>
           <label
             htmlFor="prof-headline"
-            className="block text-xs text-zinc-400"
+            className="block text-xs text-[var(--fg-muted)]"
           >
             Hero Headline
           </label>
@@ -261,12 +261,12 @@ export default function DashboardProfilePage() {
             id="prof-headline"
             value={headline}
             onChange={(e) => setHeadline(e.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           />
         </div>
 
         <div>
-          <label htmlFor="prof-avail" className="block text-xs text-zinc-400">
+          <label htmlFor="prof-avail" className="block text-xs text-[var(--fg-muted)]">
             Availability Status
           </label>
           <select
@@ -275,7 +275,7 @@ export default function DashboardProfilePage() {
             onChange={(e) =>
               setAvailability(e.target.value as Portfolio['availability'])
             }
-            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <option value="available">Available for projects</option>
             <option value="busy">Limited availability</option>
@@ -286,7 +286,7 @@ export default function DashboardProfilePage() {
         <div>
           <label
             htmlFor="prof-location"
-            className="block text-xs text-zinc-400"
+            className="block text-xs text-[var(--fg-muted)]"
           >
             Location
           </label>
@@ -295,12 +295,12 @@ export default function DashboardProfilePage() {
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder="Los Angeles, CA"
-            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           />
         </div>
 
         <div>
-          <label htmlFor="prof-email" className="block text-xs text-zinc-400">
+          <label htmlFor="prof-email" className="block text-xs text-[var(--fg-muted)]">
             Public Contact Email
           </label>
           <input
@@ -308,24 +308,24 @@ export default function DashboardProfilePage() {
             type="email"
             value={emailPublic}
             onChange={(e) => setEmailPublic(e.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           />
         </div>
 
         <div>
-          <label htmlFor="prof-phone" className="block text-xs text-zinc-400">
+          <label htmlFor="prof-phone" className="block text-xs text-[var(--fg-muted)]">
             Public Phone (Optional)
           </label>
           <input
             id="prof-phone"
             value={phonePublic}
             onChange={(e) => setPhonePublic(e.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="prof-reel" className="block text-xs text-zinc-400">
+          <label htmlFor="prof-reel" className="block text-xs text-[var(--fg-muted)]">
             Showreel Embed URL (YouTube or Vimeo)
           </label>
           <input
@@ -334,12 +334,12 @@ export default function DashboardProfilePage() {
             value={showreelUrl}
             onChange={(e) => setShowreelUrl(e.target.value)}
             placeholder="https://vimeo.com/..."
-            className="mt-1 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="prof-bio" className="block text-xs text-zinc-400">
+          <label htmlFor="prof-bio" className="block text-xs text-[var(--fg-muted)]">
             Bio / About Story
           </label>
           <textarea
@@ -347,7 +347,7 @@ export default function DashboardProfilePage() {
             rows={4}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 p-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           />
         </div>
       </section>

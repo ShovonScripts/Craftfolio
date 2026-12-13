@@ -83,12 +83,12 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-6">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+          <p className="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
             {t.title}
           </p>
-          <h1 className="mt-1 text-2xl font-semibold text-zinc-50">
+          <h1 className="font-display mt-1 text-2xl font-semibold text-[var(--fg)] sm:text-3xl">
             {t.welcome}, {me?.user.name}
           </h1>
         </div>
@@ -100,10 +100,10 @@ export default function DashboardPage() {
               type="button"
               aria-pressed={range === r}
               onClick={() => setRange(r)}
-              className={`min-h-[40px] rounded-md border px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+              className={`min-h-[40px] rounded-md border px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 range === r
-                  ? 'border-amber-400 bg-amber-400/10 text-amber-300'
-                  : 'border-zinc-800 text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[var(--accent)] bg-[var(--accent)]/12 text-[var(--accent)]'
+                  : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
               }`}
             >
               {r}
@@ -138,12 +138,12 @@ export default function DashboardPage() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-5"
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
             >
-              <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+              <p className="text-xs font-medium uppercase tracking-wider text-[var(--fg-muted)]">
                 {stat.label}
               </p>
-              <p className="mt-2 text-3xl font-semibold tabular-nums text-zinc-50">
+              <p className="mt-2 text-3xl font-semibold tabular-nums text-[var(--fg)]">
                 {stat.value.toLocaleString()}
               </p>
             </div>
@@ -152,7 +152,7 @@ export default function DashboardPage() {
       )}
 
       <div>
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--fg-muted)]">
           Quick Edit by Section
         </h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -162,23 +162,23 @@ export default function DashboardPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="group flex flex-col justify-between rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 transition-colors hover:border-amber-400/50 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="group flex flex-col justify-between rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-4 transition-colors hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <Icon
-                    className="h-5 w-5 text-amber-400"
+                    className="h-5 w-5 text-[var(--accent)]"
                     aria-hidden="true"
                   />
                   <ArrowUpRight
-                    className="h-4 w-4 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber-300"
+                    className="h-4 w-4 text-[var(--fg-muted)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]"
                     aria-hidden="true"
                   />
                 </div>
                 <div className="mt-3">
-                  <p className="text-sm font-semibold text-zinc-100">
+                  <p className="text-sm font-semibold text-[var(--fg)]">
                     {item.title}
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">
                     {item.description}
                   </p>
                 </div>
@@ -188,14 +188,14 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-6">
-        <h2 className="text-base font-semibold text-zinc-100">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-6">
+        <h2 className="text-base font-semibold text-[var(--fg)]">
           {t.topProjects}
         </h2>
         {topProjects.length === 0 ? (
-          <p className="mt-3 text-sm text-zinc-400">{t.noTopProjects}</p>
+          <p className="mt-3 text-sm text-[var(--fg-muted)]">{t.noTopProjects}</p>
         ) : (
-          <ul className="mt-4 divide-y divide-zinc-800">
+          <ul className="mt-4 divide-y divide-[var(--border)]">
             {topProjects.map((item) => (
               <li
                 key={item.ulid}
@@ -203,11 +203,11 @@ export default function DashboardPage() {
               >
                 <Link
                   href={`/work/${item.slug}`}
-                  className="font-medium text-zinc-200 hover:text-amber-300"
+                  className="font-medium text-[var(--fg)] hover:text-[var(--accent)]"
                 >
                   {item.title}
                 </Link>
-                <span className="font-mono text-xs tabular-nums text-zinc-400">
+                <span className="font-mono text-xs tabular-nums text-[var(--fg-muted)]">
                   {item.views} {t.viewsLabel}
                 </span>
               </li>

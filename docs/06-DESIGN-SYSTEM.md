@@ -42,7 +42,7 @@ Owners may override accent color and font pair within a curated list (contrast m
 - All interactive elements: visible focus ring (accent), min 44×44px tap target
 - Images always have alt (dashboard enforces); decorative = `alt=""`
 - Contrast ≥ 4.5:1 body text
-- Dashboard UI uses a neutral, dense design (shadcn/ui + Radix) separate from portfolio themes
+- Dashboard UI inherits the active portfolio theme tokens (`--bg`, `--bg-elevated`, `--fg`, `--fg-muted`, `--border`, `--accent`, `--accent-fg`, display/body fonts, and accent overrides via `lib/themeTokens.ts`) so both dark (`noir`, `neon`) and light (`studio`) themes stay consistent across admin and public views
 
 ## Asset guidelines (for creators, shown in dashboard hints)
 Cover 16:9 min 1920×1080 · Avatar 1:1 min 600px · OG image 1200×630 · Showreel ≤ 60s recommended, preview loops 3–5s ≤ 2MB.

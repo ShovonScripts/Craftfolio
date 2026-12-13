@@ -116,7 +116,7 @@ export default function DashboardSectionsPage() {
             type="button"
             onClick={() => saveMutation.mutate(items)}
             disabled={saveMutation.isPending}
-            className="min-h-[44px] rounded-md bg-amber-400 px-5 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
+            className="min-h-[44px] rounded-md bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60"
           >
             {saveMutation.isPending ? t.saving : t.saveOrder}
           </button>
@@ -139,7 +139,7 @@ export default function DashboardSectionsPage() {
           return (
             <li
               key={section.type}
-              className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 transition-colors hover:border-zinc-700"
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-4 transition-colors hover:border-[var(--accent)]/40"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
@@ -147,15 +147,15 @@ export default function DashboardSectionsPage() {
                   onClick={() =>
                     setExpandedType(isExpanded ? null : section.type)
                   }
-                  className="flex min-h-[40px] flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="flex min-h-[40px] flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-zinc-800 font-mono text-xs tabular-nums text-zinc-400">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded border border-[var(--border)] bg-[var(--bg)] font-mono text-xs tabular-nums text-[var(--fg-muted)]">
                     {index + 1}
                   </span>
                   <div>
-                    <span className="font-medium text-zinc-100">{label}</span>
+                    <span className="font-medium text-[var(--fg)]">{label}</span>
                     {headingValue && (
-                      <span className="ml-2 text-xs text-zinc-500">
+                      <span className="ml-2 text-xs text-[var(--fg-muted)]">
                         — {headingValue}
                       </span>
                     )}
@@ -172,10 +172,10 @@ export default function DashboardSectionsPage() {
                   <button
                     type="button"
                     onClick={() => toggleVisible(index)}
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                       section.is_visible
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                        : 'border-zinc-700 bg-zinc-900 text-zinc-400'
+                        ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-500'
+                        : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]'
                     }`}
                   >
                     {section.is_visible ? (
@@ -194,11 +194,11 @@ export default function DashboardSectionsPage() {
               </div>
 
               {isExpanded && (
-                <div className="mt-4 grid gap-4 border-t border-zinc-800 pt-4 sm:grid-cols-2">
+                <div className="mt-4 grid gap-4 border-t border-[var(--border)] pt-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor={`heading-${section.type}`}
-                      className="block text-xs font-medium text-zinc-400"
+                      className="block text-xs font-medium text-[var(--fg-muted)]"
                     >
                       {t.headingLabel}
                     </label>
@@ -210,13 +210,13 @@ export default function DashboardSectionsPage() {
                       onChange={(e) =>
                         updateContentField(index, 'heading', e.target.value)
                       }
-                      className="mt-1.5 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      className="mt-1.5 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor={`subheading-${section.type}`}
-                      className="block text-xs font-medium text-zinc-400"
+                      className="block text-xs font-medium text-[var(--fg-muted)]"
                     >
                       {t.subheadingLabel}
                     </label>
@@ -228,7 +228,7 @@ export default function DashboardSectionsPage() {
                       onChange={(e) =>
                         updateContentField(index, 'subheading', e.target.value)
                       }
-                      className="mt-1.5 min-h-[44px] w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      className="mt-1.5 min-h-[44px] w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     />
                   </div>
                 </div>
