@@ -83,6 +83,7 @@ class ProvisionPortfolioAction
                     'accent' => $theme->config['accent'] ?? '#E5B454',
                     'motion_level' => $theme->config['motion_level'] ?? 'full',
                     'custom_cursor' => true,
+                    'sound_profile' => 'drop',
                 ],
                 'seo' => $portfolio->seo ?? [
                     'title' => "{$displayName} — Portfolio",

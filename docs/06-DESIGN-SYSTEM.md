@@ -33,6 +33,7 @@ Owners may override accent color and font pair within a curated list (contrast m
 - Hero headline: split-by-line mask reveal
 - Lightbox/page transitions: shared element via `layoutId`, 400–600ms
 - Respect `prefers-reduced-motion`: replace with simple opacity fades, disable parallax, Lenis, cursor effects
+- Interactive Click Sound (`lib/sound.ts`, `SoundProvider`): 0 KB procedural Web Audio API (`drop`, `tactile`, or `off`) triggered on every intentional click/tap across public portfolio and dashboard (silent during touch scrolling)
 
 ## Layout
 12-col grid, max content width 1440px, gutters 16/24/32 (mobile/tablet/desktop). Breakpoints: 640, 768, 1024, 1280, 1536. Mobile-first.

@@ -22,11 +22,16 @@ import {
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+import { SoundProvider } from '@/components/portfolio/SoundProvider';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
 import { fetchAnalyticsSummary } from '@/lib/analytics';
 import { fetchMe, logout } from '@/lib/auth';
-import { publishPortfolio, unpublishPortfolio } from '@/lib/portfolio';
+import {
+  fetchOwnerPortfolio,
+  publishPortfolio,
+  unpublishPortfolio,
+} from '@/lib/portfolio';
 import messages from '@/messages/en.json';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -45,6 +50,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { data: summary } = useQuery({
     queryKey: ['analytics', 'summary', '30d'],
     queryFn: () => fetchAnalyticsSummary('30d'),
+    enabled: Boolean(data?.portfolio),
+  });
+
+  const { data: ownerPortfolio } = useQuery({
+    queryKey: ['portfolio'],
+    queryFn: fetchOwnerPortfolio,
     enabled: Boolean(data?.portfolio),
   });
 
@@ -262,7 +273,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 lg:flex">
+    <SoundProvider settings={ownerPortfolio?.settings}>
+      <div className="min-h-screen bg-zinc-950 text-zinc-100 lg:flex">
       <a
         href="#dashboard-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-amber-400 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-zinc-950"
@@ -309,5 +321,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-5xl">{children}</div>
       </main>
     </div>
+    </SoundProvider>
   );
 }

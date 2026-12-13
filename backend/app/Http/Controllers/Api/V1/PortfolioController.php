@@ -59,6 +59,7 @@ class PortfolioController extends Controller
                     'accent' => $theme->config['accent'] ?? '#E5B454',
                     'motion_level' => $theme->config['motion_level'] ?? 'full',
                     'custom_cursor' => true,
+                    'sound_profile' => 'drop',
                 ],
                 'seo' => [
                     'title' => "{$request->string('display_name')} — Portfolio",

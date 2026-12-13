@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import { apiFetch } from '@/lib/api';
+import { notifySuccessSound } from '@/lib/sound';
 import messages from '@/messages/en.json';
 import type { PublicPortfolio, SectionItem } from '@/types/api';
 
@@ -93,6 +94,7 @@ export function ContactSection({
       setMessage('');
       setWebsite('');
       setIsSuccess(true);
+      notifySuccessSound();
     } catch (err) {
       setErrors({
         root: err instanceof Error ? err.message : 'Unable to send message',

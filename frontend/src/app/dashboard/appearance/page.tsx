@@ -12,8 +12,35 @@ import {
   fetchThemes,
   updateOwnerPortfolio,
 } from '@/lib/portfolio';
+import {
+  resolveSoundProfile,
+  soundEngine,
+  type SoundProfile,
+} from '@/lib/sound';
 import messages from '@/messages/en.json';
 import type { Theme } from '@/types/api';
+
+const SOUND_PROFILES: Array<{
+  key: SoundProfile;
+  label: string;
+  hint: string;
+}> = [
+  {
+    key: 'drop',
+    label: 'Soft Water Drop',
+    hint: 'Subtle liquid droplet tap (~40ms, 0 KB Web Audio)',
+  },
+  {
+    key: 'tactile',
+    label: 'Minimal Tactile',
+    hint: 'Crisp studio hardware click (~30ms, 0 KB Web Audio)',
+  },
+  {
+    key: 'off',
+    label: 'Disabled',
+    hint: 'No click or tap sound effects',
+  },
+];
 
 const ACCENT_SWATCHES = [
   { label: 'Obsidian Gold', hex: '#E5B454' },
@@ -32,6 +59,7 @@ export default function DashboardAppearancePage() {
   const [accentColor, setAccentColor] = useState('#E5B454');
   const [customCursor, setCustomCursor] = useState(true);
   const [motionLevel, setMotionLevel] = useState<'full' | 'reduced'>('full');
+  const [soundProfile, setSoundProfile] = useState<SoundProfile>('drop');
 
   const { data: portfolio, isLoading } = useQuery({
     queryKey: ['portfolio'],
@@ -59,6 +87,7 @@ export default function DashboardAppearancePage() {
     setMotionLevel(
       portfolio.settings?.motion_level === 'reduced' ? 'reduced' : 'full',
     );
+    setSoundProfile(resolveSoundProfile(portfolio.settings));
   }, [portfolio]);
 
   const themeMutation = useMutation({
@@ -88,13 +117,21 @@ export default function DashboardAppearancePage() {
           accent: accentColor,
           custom_cursor: customCursor,
           motion_level: motionLevel,
+          sound_profile: soundProfile,
         },
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['portfolio'] });
-      toast('Appearance settings saved.', 'success');
+      toast('Appearance & sound settings saved.', 'success');
     },
   });
+
+  const handleSelectSoundProfile = (profile: SoundProfile) => {
+    setSoundProfile(profile);
+    if (profile !== 'off') {
+      soundEngine.playTap(profile, true);
+    }
+  };
 
   const applyPresetMutation = useMutation({
     mutationFn: (presetKey: string) =>
@@ -242,6 +279,41 @@ export default function DashboardAppearancePage() {
               />
               <span>Reduced motion</span>
             </label>
+          </div>
+        </div>
+
+        <div className="border-t border-zinc-800 pt-4">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+              Click &amp; Tap Sound Effect
+            </p>
+            <p className="mt-1 text-xs text-zinc-400">
+              Plays a subtle synthesized sound on every click or tap (0 KB Web Audio, silent while scrolling on touch screens). Click an option to preview.
+            </p>
+          </div>
+
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+            {SOUND_PROFILES.map((item) => {
+              const selected = soundProfile === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => handleSelectSoundProfile(item.key)}
+                  className={`flex min-h-[60px] flex-col justify-center rounded-md border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    selected
+                      ? 'border-amber-400 bg-amber-400/10 text-zinc-100'
+                      : 'border-zinc-800 bg-zinc-950/60 text-zinc-300 hover:border-zinc-600'
+                  }`}
+                >
+                  <span className="text-xs font-semibold">{item.label}</span>
+                  <span className="mt-0.5 text-[11px] text-zinc-400">
+                    {item.hint}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>

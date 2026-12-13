@@ -43,6 +43,7 @@ class UpdatePortfolioRequest extends FormRequest
                 Rule::exists('media_assets', 'ulid')->where('portfolio_id', $portfolioId),
             ],
             'settings' => ['sometimes', 'array'],
+            'settings.sound_profile' => ['sometimes', 'string', Rule::in(['off', 'drop', 'tactile'])],
             'seo' => ['sometimes', 'array'],
         ];
     }

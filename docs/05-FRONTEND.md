@@ -15,7 +15,7 @@ app/
 │  ├─ profile/                      # name, headline, bio, avatar, showreel
 │  ├─ projects/                     # editor with categories, cover/gallery upload, before/after
 │  ├─ services/ skills/ testimonials/ clients/ social/
-│  ├─ appearance/                   # themes, accent color, motion, starter packs
+│  ├─ appearance/                   # themes, accent color, motion, sound settings, starter packs
 │  ├─ sections/                     # sections builder (order, visibility, headings)
 │  ├─ messages/                     # contact inbox
 │  └─ settings/                     # SEO & metadata preview
@@ -37,6 +37,7 @@ components/portfolio/
 ├─ sections/ Hero, Showreel, FeaturedWork, WorkGrid, About, Services, Testimonials, Clients, Contact
 ├─ project/ ProjectCard, VideoCard (hover preview), GalleryMasonry, Lightbox, BeforeAfterSlider, VideoPlayer, CaseStudyBlocks
 ├─ layout/ PortfolioNav, Footer, ThemeProvider
+├─ SoundProvider.tsx
 └─ SectionRenderer.tsx
 ```
 

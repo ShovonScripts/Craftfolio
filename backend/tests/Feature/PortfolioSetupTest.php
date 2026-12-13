@@ -63,9 +63,22 @@ it('updates owner portfolio profile and theme', function () {
             'display_name' => 'Alex Mercer Studio',
             'theme' => 'neon',
             'availability' => 'busy',
+            'settings' => [
+                'sound_profile' => 'tactile',
+            ],
         ])
         ->assertOk()
         ->assertJsonPath('data.display_name', 'Alex Mercer Studio')
         ->assertJsonPath('data.theme.key', 'neon')
-        ->assertJsonPath('data.availability', 'busy');
+        ->assertJsonPath('data.availability', 'busy')
+        ->assertJsonPath('data.settings.sound_profile', 'tactile');
+
+    $this->actingAs($user, 'web')
+        ->patchJson('/api/v1/portfolio', [
+            'settings' => [
+                'sound_profile' => 'invalid_mode',
+            ],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['settings.sound_profile']);
 });
