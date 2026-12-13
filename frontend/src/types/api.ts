@@ -133,6 +133,27 @@ export interface SetupPortfolioPayload {
   bio?: string;
   location?: string;
   email_public?: string;
+  include_starter_pack?: boolean;
+}
+
+export interface StarterPreset {
+  key: string;
+  name: string;
+  description: string;
+  niche: string;
+  counts: {
+    projects: number;
+    services: number;
+    testimonials: number;
+    skills: number;
+    clients: number;
+  };
+}
+
+export interface ApplyPresetResult {
+  applied_preset: string;
+  counts: Record<string, number>;
+  portfolio: Portfolio;
 }
 
 export interface UpdatePortfolioPayload {
@@ -407,6 +428,7 @@ export interface InstallerRunPayload {
   theme: string;
   headline?: string;
   publish?: boolean;
+  include_starter_pack?: boolean;
   app_url?: string;
   frontend_url?: string;
   revalidate_secret?: string;

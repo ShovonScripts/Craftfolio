@@ -1,10 +1,12 @@
 import { apiFetch } from '@/lib/api';
 import type {
   ApiResponse,
+  ApplyPresetResult,
   Niche,
   Portfolio,
   SectionItem,
   SetupPortfolioPayload,
+  StarterPreset,
   Theme,
   UpdatePortfolioPayload,
 } from '@/types/api';
@@ -70,5 +72,24 @@ export async function unpublishPortfolio(): Promise<Portfolio> {
   const res = await apiFetch<ApiResponse<Portfolio>>('/portfolio/unpublish', {
     method: 'POST',
   });
+  return res.data;
+}
+
+export async function fetchPresets(): Promise<StarterPreset[]> {
+  const res = await apiFetch<ApiResponse<StarterPreset[]>>('/portfolio/presets');
+  return res.data;
+}
+
+export async function applyPreset(payload: {
+  preset?: string;
+  replace?: boolean;
+}): Promise<ApplyPresetResult> {
+  const res = await apiFetch<ApiResponse<ApplyPresetResult>>(
+    '/portfolio/apply-preset',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  );
   return res.data;
 }

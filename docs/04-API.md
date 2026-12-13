@@ -26,6 +26,8 @@ Success: `{ "data": ... }` (+ `meta`/`links` for lists). Errors: standard Larave
 | GET | `/portfolio` | full owner view |
 | PATCH | `/portfolio` | profile, settings, seo |
 | POST | `/portfolio/publish` · `/portfolio/unpublish` | triggers Next.js revalidation |
+| GET | `/portfolio/presets` | lists available niche starter content packs |
+| POST | `/portfolio/apply-preset` | `{ preset?, replace? }` populates starter projects, services, skills, testimonials |
 | GET/PUT | `/portfolio/sections` | PUT = reorder + toggle + content (array) |
 
 ## Projects (owner)

@@ -35,6 +35,7 @@ export default function SetupWizardPage() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedNiche, setSelectedNiche] = useState<string>('video_editor');
   const [selectedTheme, setSelectedTheme] = useState<string>('noir');
+  const [includeStarterPack, setIncludeStarterPack] = useState<boolean>(true);
 
   const {
     data: me,
@@ -100,7 +101,10 @@ export default function SetupWizardPage() {
       if (me?.portfolio) {
         return updateOwnerPortfolio(payload);
       }
-      return setupPortfolio(payload);
+      return setupPortfolio({
+        ...payload,
+        include_starter_pack: includeStarterPack,
+      });
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['me'] });
@@ -407,6 +411,18 @@ export default function SetupWizardPage() {
                   className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3.5 text-sm text-zinc-100 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
                 />
               </div>
+
+              {!me.portfolio && (
+                <label className="flex items-center gap-2 text-sm text-zinc-300">
+                  <input
+                    type="checkbox"
+                    checked={includeStarterPack}
+                    onChange={(e) => setIncludeStarterPack(e.target.checked)}
+                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                  />
+                  <span>{t.includeStarterPack}</span>
+                </label>
+              )}
 
               <div className="flex justify-between pt-2">
                 <button

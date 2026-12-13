@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\ApplyStarterPackAction;
 use App\Actions\ProvisionPortfolioAction;
 use App\Models\Niche;
 use App\Models\Theme;
@@ -20,11 +21,12 @@ class CraftfolioSetupCommand extends Command
         {--niche= : Niche key (e.g. video_editor, graphic_designer)}
         {--theme= : Theme key (e.g. noir, studio, neon)}
         {--headline= : Optional portfolio headline}
+        {--with-starter-pack : Populate niche starter projects, services, skills, and testimonials}
         {--force : Overwrite existing owner and portfolio configuration}';
 
     protected $description = 'Provision the single-tenant CraftFolio owner account and starter portfolio';
 
-    public function handle(ProvisionPortfolioAction $provisioner): int
+    public function handle(ProvisionPortfolioAction $provisioner, ApplyStarterPackAction $starterPack): int
     {
         if (! Niche::query()->exists()) {
             (new NicheSeeder)->run();
@@ -75,6 +77,10 @@ class CraftfolioSetupCommand extends Command
                 'headline' => $headline ? (string) $headline : null,
                 'force' => (bool) $this->option('force'),
             ]);
+            if ($this->option('with-starter-pack')) {
+                $applied = $starterPack->execute($portfolio, (string) $niche, (bool) $this->option('force'));
+                $portfolio = $applied['portfolio'];
+            }
         } catch (Throwable $e) {
             $this->error($e->getMessage());
 

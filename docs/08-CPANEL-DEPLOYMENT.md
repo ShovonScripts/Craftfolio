@@ -74,7 +74,8 @@ This guide explains how to deploy a single-tenant **CraftFolio** instance onto a
      --email="buyer@buyerdomain.com" \
      --password="TemporaryStrongPassword!" \
      --niche="video_editor" \
-     --theme="noir"
+     --theme="noir" \
+     --with-starter-pack
    php artisan config:cache
    php artisan route:cache
    php artisan view:cache

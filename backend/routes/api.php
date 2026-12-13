@@ -76,6 +76,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/portfolio', [PortfolioController::class, 'update']);
     Route::post('/portfolio/publish', [PortfolioController::class, 'publish']);
     Route::post('/portfolio/unpublish', [PortfolioController::class, 'unpublish']);
+    Route::get('/portfolio/presets', [PortfolioController::class, 'presets']);
+    Route::post('/portfolio/apply-preset', [PortfolioController::class, 'applyPreset']);
     Route::get('/portfolio/sections', [SectionController::class, 'index']);
     Route::put('/portfolio/sections', [SectionController::class, 'update']);
 

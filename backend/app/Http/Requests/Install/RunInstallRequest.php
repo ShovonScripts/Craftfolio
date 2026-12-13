@@ -24,6 +24,7 @@ class RunInstallRequest extends FormRequest
             'theme' => ['required', 'string', 'max:64'],
             'headline' => ['nullable', 'string', 'max:160'],
             'publish' => ['nullable', 'boolean'],
+            'include_starter_pack' => ['nullable', 'boolean'],
             'app_url' => ['nullable', 'url', 'max:255'],
             'frontend_url' => ['nullable', 'url', 'max:255'],
             'revalidate_secret' => ['nullable', 'string', 'min:8', 'max:128'],

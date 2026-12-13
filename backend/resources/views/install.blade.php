@@ -266,6 +266,10 @@
                     </div>
                 </div>
                 <label class="checkbox-row">
+                    <input type="checkbox" id="include_starter_pack" checked>
+                    <span>Include niche starter content pack (sample projects, services &amp; testimonials)</span>
+                </label>
+                <label class="checkbox-row">
                     <input type="checkbox" id="publish_now" checked>
                     <span>Publish portfolio immediately after install</span>
                 </label>
@@ -354,6 +358,7 @@
             headline: document.getElementById('headline').value.trim() || null,
             niche: document.getElementById('niche').value,
             theme: document.getElementById('theme').value,
+            include_starter_pack: document.getElementById('include_starter_pack').checked,
             publish: document.getElementById('publish_now').checked,
             app_url: document.getElementById('app_url').value.trim().replace(/\/$/, ''),
             frontend_url: frontendUrl,

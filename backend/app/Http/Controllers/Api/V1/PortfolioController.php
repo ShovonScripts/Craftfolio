@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\ApplyStarterPackAction;
 use App\Enums\AvailabilityStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portfolio\ApplyPresetRequest;
 use App\Http\Requests\Portfolio\StorePortfolioRequest;
 use App\Http\Requests\Portfolio\UpdatePortfolioRequest;
 use App\Http\Resources\PortfolioResource;
@@ -28,7 +30,7 @@ class PortfolioController extends Controller
         return new PortfolioResource($portfolio);
     }
 
-    public function store(StorePortfolioRequest $request): JsonResponse|PortfolioResource
+    public function store(StorePortfolioRequest $request, ApplyStarterPackAction $starterPack): JsonResponse|PortfolioResource
     {
         $user = $request->user();
 
@@ -76,6 +78,11 @@ class PortfolioController extends Controller
 
             return $portfolio->load(['niche', 'theme', 'sections']);
         });
+
+        if ($request->boolean('include_starter_pack')) {
+            $applied = $starterPack->execute($portfolio, $niche->key, false);
+            $portfolio = $applied['portfolio'];
+        }
 
         return (new PortfolioResource($portfolio))
             ->response()
@@ -128,5 +135,32 @@ class PortfolioController extends Controller
         RevalidateFrontend::dispatch(['portfolio']);
 
         return new PortfolioResource($portfolio->fresh(['niche', 'theme', 'sections']));
+    }
+
+    public function presets(ApplyStarterPackAction $starterPack): JsonResponse
+    {
+        return response()->json([
+            'data' => $starterPack->availablePresets(),
+        ]);
+    }
+
+    public function applyPreset(ApplyPresetRequest $request, ApplyStarterPackAction $starterPack): JsonResponse
+    {
+        $portfolio = $request->user()->portfolio()->firstOrFail();
+        $validated = $request->validated();
+
+        $result = $starterPack->execute(
+            $portfolio,
+            isset($validated['preset']) ? (string) $validated['preset'] : null,
+            (bool) ($validated['replace'] ?? false),
+        );
+
+        return response()->json([
+            'data' => [
+                'applied_preset' => $result['applied_preset'],
+                'counts' => $result['counts'],
+                'portfolio' => new PortfolioResource($result['portfolio']),
+            ],
+        ]);
     }
 }

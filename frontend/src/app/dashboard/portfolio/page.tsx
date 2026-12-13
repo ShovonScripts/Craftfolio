@@ -6,7 +6,9 @@ import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
 import {
+  applyPreset,
   fetchOwnerPortfolio,
+  fetchPresets,
   fetchSections,
   fetchThemes,
   updateOwnerPortfolio,
@@ -34,6 +36,7 @@ export default function DashboardPortfolioPage() {
 
   const [items, setItems] = useState<SectionItem[]>([]);
   const [expandedType, setExpandedType] = useState<string | null>(null);
+  const [replaceExisting, setReplaceExisting] = useState(false);
 
   const { data: fetchedSections, isLoading } = useQuery({
     queryKey: ['portfolio', 'sections'],
@@ -48,6 +51,28 @@ export default function DashboardPortfolioPage() {
   const { data: themes = [] } = useQuery({
     queryKey: ['public', 'themes'],
     queryFn: fetchThemes,
+  });
+
+  const { data: presets = [] } = useQuery({
+    queryKey: ['portfolio', 'presets'],
+    queryFn: fetchPresets,
+  });
+
+  const applyPresetMutation = useMutation({
+    mutationFn: (presetKey: string) =>
+      applyPreset({ preset: presetKey, replace: replaceExisting }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['portfolio'] });
+      await queryClient.invalidateQueries({ queryKey: ['portfolio', 'sections'] });
+      await queryClient.invalidateQueries({ queryKey: ['projects'] });
+      toast(t.presetApplied, 'success');
+    },
+    onError: (err) => {
+      toast(
+        err instanceof Error ? err.message : 'Unable to apply starter pack',
+        'error',
+      );
+    },
   });
 
   const themeMutation = useMutation({
@@ -177,6 +202,62 @@ export default function DashboardPortfolioPage() {
                 </button>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {presets.length > 0 && (
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                {t.presetsTitle}
+              </p>
+              <p className="mt-1 text-xs text-zinc-400">{t.presetsSubtitle}</p>
+            </div>
+            <label className="flex items-center gap-2 text-xs text-zinc-300">
+              <input
+                type="checkbox"
+                checked={replaceExisting}
+                onChange={(e) => setReplaceExisting(e.target.checked)}
+                className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+              />
+              <span>{t.replaceExisting}</span>
+            </label>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {presets.map((preset) => (
+              <div
+                key={preset.key}
+                className="flex flex-col justify-between rounded-lg border border-zinc-800 bg-zinc-950/60 p-4"
+              >
+                <div>
+                  <p className="text-sm font-semibold text-zinc-100">
+                    {preset.name}
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    {preset.description}
+                  </p>
+                  <p className="mt-2 text-[11px] text-zinc-500">
+                    {preset.counts.projects} projects · {preset.counts.services}{' '}
+                    services · {preset.counts.skills} skills ·{' '}
+                    {preset.counts.testimonials} testimonials
+                  </p>
+                </div>
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    disabled={applyPresetMutation.isPending}
+                    onClick={() => applyPresetMutation.mutate(preset.key)}
+                    className="min-h-[40px] rounded-lg border border-amber-400/50 bg-amber-400/10 px-4 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-400/20 disabled:opacity-60"
+                  >
+                    {applyPresetMutation.isPending
+                      ? t.applyingPreset
+                      : t.applyPreset}
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

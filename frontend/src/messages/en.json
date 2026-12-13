@@ -57,6 +57,7 @@
     "bioPlaceholder": "Tell clients about your style, experience, and the work you love.",
     "finish": "Launch dashboard",
     "finishing": "Saving...",
+    "includeStarterPack": "Populate with niche starter projects, services, and testimonials",
     "alreadyConfigured": "Your portfolio is already configured.",
     "goToDashboard": "Go to dashboard"
   },
@@ -111,7 +112,13 @@
     "subheadingLabel": "Subheading",
     "subheadingPlaceholder": "Optional subheading",
     "themeTitle": "Theme",
-    "themeSaved": "Theme updated."
+    "themeSaved": "Theme updated.",
+    "presetsTitle": "Starter Content Packs",
+    "presetsSubtitle": "Populate sample projects, services, skills, clients, and testimonials tailored to a creative niche.",
+    "applyPreset": "Apply starter pack",
+    "applyingPreset": "Applying...",
+    "presetApplied": "Starter content pack applied!",
+    "replaceExisting": "Replace existing portfolio items (instead of filling empty sections only)"
   },
   "portfolio": {
     "navWork": "Work",
@@ -195,6 +202,7 @@
     "headline": "Headline (optional)",
     "niche": "Creative Niche",
     "theme": "Launch Theme",
+    "includeStarterPack": "Include niche starter content pack (sample projects, services & testimonials)",
     "publishNow": "Publish portfolio immediately after install",
     "installBtn": "Install CraftFolio",
     "installingBtn": "Installing...",

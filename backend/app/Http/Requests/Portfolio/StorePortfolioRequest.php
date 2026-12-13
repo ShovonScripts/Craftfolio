@@ -25,6 +25,7 @@ class StorePortfolioRequest extends FormRequest
             'bio' => ['nullable', 'string', 'max:5000'],
             'location' => ['nullable', 'string', 'max:120'],
             'email_public' => ['nullable', 'email', 'max:190'],
+            'include_starter_pack' => ['nullable', 'boolean'],
         ];
     }
 }

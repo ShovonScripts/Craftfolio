@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Actions\ApplyStarterPackAction;
 use App\Actions\ProvisionPortfolioAction;
 use App\Models\Niche;
 use App\Models\Portfolio;
@@ -37,6 +38,7 @@ class InstallerService
 
     public function __construct(
         private readonly ProvisionPortfolioAction $provisioner,
+        private readonly ApplyStarterPackAction $starterPack,
     ) {}
 
     public function lockFilePath(): string
@@ -258,6 +260,11 @@ class InstallerService
             'headline' => isset($payload['headline']) && $payload['headline'] !== '' ? (string) $payload['headline'] : null,
             'force' => false,
         ]);
+
+        if (! empty($payload['include_starter_pack'])) {
+            $applied = $this->starterPack->execute($portfolio, (string) $payload['niche'], false);
+            $portfolio = $applied['portfolio'];
+        }
 
         if (! empty($payload['publish'])) {
             $portfolio->update([

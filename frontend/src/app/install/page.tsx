@@ -48,6 +48,7 @@ export default function InstallWizardPage() {
   const [headline, setHeadline] = useState('');
   const [niche, setNiche] = useState('video_editor');
   const [theme, setTheme] = useState('noir');
+  const [includeStarterPack, setIncludeStarterPack] = useState(true);
   const [publishNow, setPublishNow] = useState(true);
 
   const [result, setResult] = useState<InstallerRunResult | null>(null);
@@ -74,6 +75,7 @@ export default function InstallWizardPage() {
         niche,
         theme,
         headline: headline.trim() || undefined,
+        include_starter_pack: includeStarterPack,
         publish: publishNow,
         app_url: appUrl.trim().replace(/\/$/, ''),
         frontend_url: frontendUrl.trim().replace(/\/$/, ''),
@@ -555,6 +557,16 @@ export default function InstallWizardPage() {
                 </div>
 
                 <label className="mt-4 flex items-center gap-2 text-sm text-zinc-300">
+                  <input
+                    type="checkbox"
+                    checked={includeStarterPack}
+                    onChange={(e) => setIncludeStarterPack(e.target.checked)}
+                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                  />
+                  <span>{t.includeStarterPack}</span>
+                </label>
+
+                <label className="mt-3 flex items-center gap-2 text-sm text-zinc-300">
                   <input
                     type="checkbox"
                     checked={publishNow}
