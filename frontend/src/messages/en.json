@@ -87,8 +87,13 @@
     "projectsSubtitle": "Manage your portfolio projects, publish status, and order.",
     "projectsEmptyTitle": "No projects yet",
     "projectsEmptyBody": "Create your first video, gallery, or case study project to showcase on your portfolio.",
-    "quickCreateProject": "Quick add sample project",
+    "quickCreateProject": "New project",
     "projectDeleted": "Project deleted.",
+    "projectSaved": "Project saved.",
+    "editProject": "Edit",
+    "closeEditor": "Close",
+    "saveProject": "Save project",
+    "featuredLabel": "Featured",
     "messagesTitle": "Messages",
     "messagesSubtitle": "Inquiries sent from your public portfolio contact form.",
     "messagesEmptyTitle": "Inbox is empty",
@@ -118,7 +123,10 @@
     "applyPreset": "Apply starter pack",
     "applyingPreset": "Applying...",
     "presetApplied": "Starter content pack applied!",
-    "replaceExisting": "Replace existing portfolio items (instead of filling empty sections only)"
+    "replaceExisting": "Replace existing portfolio items (instead of filling empty sections only)",
+    "profileTitle": "Profile, Showreel & Color Grading",
+    "profileSaved": "Profile updated.",
+    "saveProfile": "Save profile"
   },
   "portfolio": {
     "navWork": "Work",
@@ -163,7 +171,9 @@
     "yearLabel": "Year",
     "toolsLabel": "Tools",
     "beforeAfterTitle": "Before & After",
-    "galleryTitle": "Gallery"
+    "galleryTitle": "Gallery",
+    "serviceInquire": "Inquire",
+    "backToTop": "Back to top"
   },
   "install": {
     "eyebrow": "CraftFolio Installer",

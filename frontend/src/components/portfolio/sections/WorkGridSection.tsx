@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import { ProjectCard } from '@/components/portfolio/project/ProjectCard';
@@ -28,9 +29,13 @@ export function WorkGridSection({
           </h2>
           <Link
             href="/work"
-            className="inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--accent)] hover:underline"
+            className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-4 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
-            {messages.portfolio.viewAllWork} →
+            <span>{messages.portfolio.viewAllWork}</span>
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </ScrollReveal>
 
@@ -42,7 +47,7 @@ export function WorkGridSection({
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {projects.slice(0, 6).map((project, idx) => (
               <ScrollReveal key={project.ulid} delay={idx * 0.05}>
-                <ProjectCard project={project} />
+                <ProjectCard project={project} index={idx} />
               </ScrollReveal>
             ))}
           </div>

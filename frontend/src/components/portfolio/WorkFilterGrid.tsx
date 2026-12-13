@@ -105,10 +105,11 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
         <p className="mt-12 text-sm text-[var(--fg-muted)]">{t.noProjects}</p>
       ) : (
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((project) => (
+          {filtered.map((project, idx) => (
             <ProjectCard
               key={project.ulid}
               project={project}
+              index={idx}
               headingLevel="h2"
             />
           ))}

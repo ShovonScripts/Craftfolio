@@ -50,8 +50,9 @@ export default function DashboardPage() {
             <button
               key={r}
               type="button"
+              aria-pressed={range === r}
               onClick={() => setRange(r)}
-              className={`min-h-[36px] rounded-lg border px-3 text-xs font-medium ${
+              className={`min-h-[40px] rounded-lg border px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 range === r
                   ? 'border-amber-400 bg-amber-400/10 text-amber-300'
                   : 'border-zinc-800 text-zinc-400 hover:text-zinc-200'
@@ -94,8 +95,8 @@ export default function DashboardPage() {
               <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
                 {stat.label}
               </p>
-              <p className="mt-2 text-3xl font-semibold text-zinc-50">
-                {stat.value}
+              <p className="mt-2 text-3xl font-semibold tabular-nums text-zinc-50">
+                {stat.value.toLocaleString()}
               </p>
             </div>
           ))}

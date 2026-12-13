@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Eye, EyeOff } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
 import {
@@ -15,7 +15,7 @@ import {
   updateSections,
 } from '@/lib/portfolio';
 import messages from '@/messages/en.json';
-import type { SectionItem } from '@/types/api';
+import type { Portfolio, SectionItem, Theme } from '@/types/api';
 
 const SECTION_LABELS: Record<string, string> = {
   hero: 'Hero',
@@ -29,6 +29,14 @@ const SECTION_LABELS: Record<string, string> = {
   contact: 'Contact',
 };
 
+const ACCENT_SWATCHES = [
+  { label: 'Obsidian Gold', hex: '#E5B454' },
+  { label: 'Studio Vermilion', hex: '#C92F14' },
+  { label: 'Neon Violet', hex: '#8C72FF' },
+  { label: 'Electric Cyan', hex: '#00B8D9' },
+  { label: 'Emerald Studio', hex: '#10B981' },
+];
+
 export default function DashboardPortfolioPage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -37,6 +45,18 @@ export default function DashboardPortfolioPage() {
   const [items, setItems] = useState<SectionItem[]>([]);
   const [expandedType, setExpandedType] = useState<string | null>(null);
   const [replaceExisting, setReplaceExisting] = useState(false);
+
+  const [displayName, setDisplayName] = useState('');
+  const [headline, setHeadline] = useState('');
+  const [location, setLocation] = useState('');
+  const [emailPublic, setEmailPublic] = useState('');
+  const [availability, setAvailability] =
+    useState<Portfolio['availability']>('available');
+  const [showreelUrl, setShowreelUrl] = useState('');
+  const [bio, setBio] = useState('');
+  const [accentColor, setAccentColor] = useState('#E5B454');
+  const [customCursor, setCustomCursor] = useState(true);
+  const [motionLevel, setMotionLevel] = useState<'full' | 'reduced'>('full');
 
   const { data: fetchedSections, isLoading } = useQuery({
     queryKey: ['portfolio', 'sections'],
@@ -58,12 +78,34 @@ export default function DashboardPortfolioPage() {
     queryFn: fetchPresets,
   });
 
+  useEffect(() => {
+    if (!portfolio) return;
+    setDisplayName(portfolio.display_name);
+    setHeadline(portfolio.headline ?? '');
+    setLocation(portfolio.location ?? '');
+    setEmailPublic(portfolio.email_public ?? '');
+    setAvailability(portfolio.availability);
+    setShowreelUrl(portfolio.showreel_url ?? '');
+    setBio(portfolio.bio ?? '');
+    setAccentColor(
+      typeof portfolio.settings?.accent === 'string'
+        ? portfolio.settings.accent
+        : (portfolio.theme?.config.accent ?? '#E5B454'),
+    );
+    setCustomCursor(portfolio.settings?.custom_cursor !== false);
+    setMotionLevel(
+      portfolio.settings?.motion_level === 'reduced' ? 'reduced' : 'full',
+    );
+  }, [portfolio]);
+
   const applyPresetMutation = useMutation({
     mutationFn: (presetKey: string) =>
       applyPreset({ preset: presetKey, replace: replaceExisting }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['portfolio'] });
-      await queryClient.invalidateQueries({ queryKey: ['portfolio', 'sections'] });
+      await queryClient.invalidateQueries({
+        queryKey: ['portfolio', 'sections'],
+      });
       await queryClient.invalidateQueries({ queryKey: ['projects'] });
       toast(t.presetApplied, 'success');
     },
@@ -76,11 +118,51 @@ export default function DashboardPortfolioPage() {
   });
 
   const themeMutation = useMutation({
-    mutationFn: (themeKey: string) => updateOwnerPortfolio({ theme: themeKey }),
-    onSuccess: async () => {
+    mutationFn: (theme: Theme) =>
+      updateOwnerPortfolio({
+        theme: theme.key,
+        settings: {
+          ...(portfolio?.settings ?? {}),
+          accent: theme.config.accent,
+        },
+      }),
+    onSuccess: async (updated) => {
+      if (typeof updated.settings?.accent === 'string') {
+        setAccentColor(updated.settings.accent);
+      }
       await queryClient.invalidateQueries({ queryKey: ['portfolio'] });
       await queryClient.invalidateQueries({ queryKey: ['me'] });
       toast(t.themeSaved, 'success');
+    },
+  });
+
+  const profileMutation = useMutation({
+    mutationFn: () =>
+      updateOwnerPortfolio({
+        display_name: displayName.trim(),
+        headline: headline.trim() || null,
+        location: location.trim() || null,
+        email_public: emailPublic.trim() || null,
+        availability,
+        showreel_url: showreelUrl.trim() || null,
+        bio: bio.trim() || null,
+        settings: {
+          ...(portfolio?.settings ?? {}),
+          accent: accentColor,
+          custom_cursor: customCursor,
+          motion_level: motionLevel,
+        },
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['portfolio'] });
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      toast(t.profileSaved, 'success');
+    },
+    onError: (err) => {
+      toast(
+        err instanceof Error ? err.message : 'Unable to update profile',
+        'error',
+      );
     },
   });
 
@@ -142,6 +224,12 @@ export default function DashboardPortfolioPage() {
     );
   };
 
+  const handleProfileSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!displayName.trim()) return;
+    profileMutation.mutate();
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -164,14 +252,14 @@ export default function DashboardPortfolioPage() {
           type="button"
           onClick={() => saveMutation.mutate(items)}
           disabled={saveMutation.isPending}
-          className="min-h-[44px] rounded-lg bg-amber-400 px-5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-300 disabled:opacity-60"
+          className="min-h-[44px] rounded-lg bg-amber-400 px-5 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
         >
           {saveMutation.isPending ? t.saving : t.saveOrder}
         </button>
       </div>
 
       {themes.length > 0 && (
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
           <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
             {t.themeTitle}
           </p>
@@ -182,9 +270,10 @@ export default function DashboardPortfolioPage() {
                 <button
                   key={theme.key}
                   type="button"
+                  aria-pressed={active}
                   disabled={themeMutation.isPending}
-                  onClick={() => themeMutation.mutate(theme.key)}
-                  className={`flex min-h-[56px] items-center justify-between rounded-lg border px-4 text-left transition-all ${
+                  onClick={() => themeMutation.mutate(theme)}
+                  className={`flex min-h-[56px] items-center justify-between rounded-lg border px-4 text-left transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                     active
                       ? 'border-amber-400 ring-1 ring-amber-400'
                       : 'border-zinc-700 hover:border-zinc-500'
@@ -194,9 +283,19 @@ export default function DashboardPortfolioPage() {
                     color: theme.config.fg,
                   }}
                 >
-                  <span className="text-sm font-semibold">{theme.name}</span>
+                  <div>
+                    <span className="block text-sm font-semibold">
+                      {theme.name}
+                    </span>
+                    <span
+                      className="text-[11px]"
+                      style={{ color: theme.config.fg_muted }}
+                    >
+                      {theme.config.font_display}
+                    </span>
+                  </div>
                   <span
-                    className="h-3.5 w-3.5 rounded-full border border-white/20"
+                    className="h-4 w-4 rounded-full border border-white/20"
                     style={{ backgroundColor: theme.config.accent }}
                   />
                 </button>
@@ -206,8 +305,203 @@ export default function DashboardPortfolioPage() {
         </div>
       )}
 
+      {portfolio && (
+        <form
+          onSubmit={handleProfileSubmit}
+          className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+              {t.profileTitle}
+            </p>
+            <button
+              type="submit"
+              disabled={profileMutation.isPending}
+              className="min-h-[40px] rounded-lg border border-amber-400/50 bg-amber-400/10 px-4 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
+            >
+              {profileMutation.isPending ? t.saving : t.saveProfile}
+            </button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="prof-name"
+                className="block text-xs text-zinc-400"
+              >
+                Display name
+              </label>
+              <input
+                id="prof-name"
+                required
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="prof-headline"
+                className="block text-xs text-zinc-400"
+              >
+                Headline
+              </label>
+              <input
+                id="prof-headline"
+                value={headline}
+                onChange={(e) => setHeadline(e.target.value)}
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="prof-location"
+                className="block text-xs text-zinc-400"
+              >
+                Location
+              </label>
+              <input
+                id="prof-location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="prof-email"
+                className="block text-xs text-zinc-400"
+              >
+                Public email
+              </label>
+              <input
+                id="prof-email"
+                type="email"
+                value={emailPublic}
+                onChange={(e) => setEmailPublic(e.target.value)}
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="prof-avail"
+                className="block text-xs text-zinc-400"
+              >
+                Availability
+              </label>
+              <select
+                id="prof-avail"
+                value={availability}
+                onChange={(e) =>
+                  setAvailability(
+                    e.target.value as Portfolio['availability'],
+                  )
+                }
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                <option value="available">Available for projects</option>
+                <option value="busy">Limited availability</option>
+                <option value="closed">Currently booked</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="prof-reel"
+                className="block text-xs text-zinc-400"
+              >
+                Showreel URL (YouTube / Vimeo)
+              </label>
+              <input
+                id="prof-reel"
+                type="url"
+                value={showreelUrl}
+                onChange={(e) => setShowreelUrl(e.target.value)}
+                placeholder="https://vimeo.com/..."
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label htmlFor="prof-bio" className="block text-xs text-zinc-400">
+                Bio
+              </label>
+              <textarea
+                id="prof-bio"
+                rows={3}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              />
+            </div>
+
+            <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-800 pt-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <label
+                  htmlFor="prof-accent"
+                  className="text-xs text-zinc-400"
+                >
+                  Accent grade:
+                </label>
+                <input
+                  id="prof-accent"
+                  type="color"
+                  value={accentColor}
+                  onChange={(e) => setAccentColor(e.target.value)}
+                  className="h-9 w-11 rounded border border-zinc-700 bg-zinc-950 p-0.5"
+                />
+                <div className="flex items-center gap-1.5">
+                  {ACCENT_SWATCHES.map((swatch) => (
+                    <button
+                      key={swatch.hex}
+                      type="button"
+                      title={swatch.label}
+                      aria-label={swatch.label}
+                      onClick={() => setAccentColor(swatch.hex)}
+                      className={`h-6 w-6 rounded-full border transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                        accentColor.toLowerCase() === swatch.hex.toLowerCase()
+                          ? 'border-white ring-2 ring-amber-400'
+                          : 'border-zinc-700'
+                      }`}
+                      style={{ backgroundColor: swatch.hex }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-300">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={customCursor}
+                    onChange={(e) => setCustomCursor(e.target.checked)}
+                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                  />
+                  <span>Custom cursor</span>
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={motionLevel === 'reduced'}
+                    onChange={(e) =>
+                      setMotionLevel(e.target.checked ? 'reduced' : 'full')
+                    }
+                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                  />
+                  <span>Reduced motion</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </form>
+      )}
+
       {presets.length > 0 && (
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
@@ -238,7 +532,7 @@ export default function DashboardPortfolioPage() {
                   <p className="mt-1 text-xs text-zinc-400">
                     {preset.description}
                   </p>
-                  <p className="mt-2 text-[11px] text-zinc-500">
+                  <p className="mt-2 font-mono text-[11px] text-zinc-500">
                     {preset.counts.projects} projects · {preset.counts.services}{' '}
                     services · {preset.counts.skills} skills ·{' '}
                     {preset.counts.testimonials} testimonials
@@ -249,7 +543,7 @@ export default function DashboardPortfolioPage() {
                     type="button"
                     disabled={applyPresetMutation.isPending}
                     onClick={() => applyPresetMutation.mutate(preset.key)}
-                    className="min-h-[40px] rounded-lg border border-amber-400/50 bg-amber-400/10 px-4 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-400/20 disabled:opacity-60"
+                    className="min-h-[40px] rounded-lg border border-amber-400/50 bg-amber-400/10 px-4 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
                   >
                     {applyPresetMutation.isPending
                       ? t.applyingPreset
@@ -278,7 +572,7 @@ export default function DashboardPortfolioPage() {
           return (
             <li
               key={section.type}
-              className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"
+              className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 transition-colors hover:border-zinc-700"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
@@ -286,9 +580,9 @@ export default function DashboardPortfolioPage() {
                   onClick={() =>
                     setExpandedType(isExpanded ? null : section.type)
                   }
-                  className="flex min-h-[44px] flex-1 items-center gap-3 text-left"
+                  className="flex min-h-[44px] flex-1 items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                 >
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-zinc-800 font-mono text-xs text-zinc-400">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-zinc-800 font-mono text-xs tabular-nums text-zinc-400">
                     {index + 1}
                   </span>
                   <span className="font-medium text-zinc-100">{label}</span>
@@ -300,23 +594,23 @@ export default function DashboardPortfolioPage() {
                     aria-label={`${t.moveUp}: ${label}`}
                     disabled={index === 0}
                     onClick={() => move(index, -1)}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-zinc-800 text-zinc-300 hover:bg-zinc-800 disabled:opacity-30"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-zinc-800 text-zinc-300 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-30"
                   >
-                    <ArrowUp className="h-4 w-4" />
+                    <ArrowUp className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     aria-label={`${t.moveDown}: ${label}`}
                     disabled={index === items.length - 1}
                     onClick={() => move(index, 1)}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-zinc-800 text-zinc-300 hover:bg-zinc-800 disabled:opacity-30"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-zinc-800 text-zinc-300 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-30"
                   >
-                    <ArrowDown className="h-4 w-4" />
+                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => toggleVisible(index)}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 text-xs font-medium ${
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                       section.is_visible
                         ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
                         : 'border-zinc-700 bg-zinc-900 text-zinc-400'
@@ -324,12 +618,12 @@ export default function DashboardPortfolioPage() {
                   >
                     {section.is_visible ? (
                       <>
-                        <Eye className="h-3.5 w-3.5" />
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                         {t.visible}
                       </>
                     ) : (
                       <>
-                        <EyeOff className="h-3.5 w-3.5" />
+                        <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
                         {t.hidden}
                       </>
                     )}
@@ -354,7 +648,7 @@ export default function DashboardPortfolioPage() {
                       onChange={(e) =>
                         updateContentField(index, 'heading', e.target.value)
                       }
-                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus:border-amber-400 focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                     />
                   </div>
                   <div>
@@ -365,14 +659,14 @@ export default function DashboardPortfolioPage() {
                       {t.subheadingLabel}
                     </label>
                     <input
-                      id={`subheading-${section.type}`}
+                      id="subheading-${section.type}"
                       type="text"
                       value={subheadingValue}
                       placeholder={t.subheadingPlaceholder}
                       onChange={(e) =>
                         updateContentField(index, 'subheading', e.target.value)
                       }
-                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus:border-amber-400 focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 focus-visible:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                     />
                   </div>
                 </div>

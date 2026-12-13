@@ -1,4 +1,3 @@
-import { Star } from 'lucide-react';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import messages from '@/messages/en.json';
 import type { PublicPortfolio, SectionItem } from '@/types/api';
@@ -36,25 +35,17 @@ export function TestimonialsSection({
             <ScrollReveal
               key={item.id}
               delay={idx * 0.05}
-              className="flex flex-col justify-between rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
+              className="flex flex-col justify-between rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-7"
             >
               <div>
-                {item.rating !== null && (
-                  <div
-                    className="mb-3 flex items-center gap-1 text-[var(--accent)]"
-                    aria-label={`${item.rating} out of 5 stars`}
-                  >
-                    {Array.from({ length: item.rating }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className="h-4 w-4 fill-current"
-                        aria-hidden="true"
-                      />
-                    ))}
-                  </div>
-                )}
-                <blockquote className="text-sm leading-relaxed text-[var(--fg)] sm:text-base">
-                  “{item.quote}”
+                <span
+                  aria-hidden="true"
+                  className="font-display block text-4xl leading-none text-[var(--accent)]"
+                >
+                  “
+                </span>
+                <blockquote className="mt-2 text-base leading-relaxed text-[var(--fg)] sm:text-lg">
+                  {item.quote}
                 </blockquote>
               </div>
 
@@ -63,7 +54,7 @@ export function TestimonialsSection({
                   {item.author_name}
                 </p>
                 {(item.author_role || item.author_company) && (
-                  <p className="text-xs text-[var(--fg-muted)]">
+                  <p className="mt-0.5 font-mono text-xs text-[var(--fg-muted)]">
                     {[item.author_role, item.author_company]
                       .filter(Boolean)
                       .join(' · ')}
