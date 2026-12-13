@@ -26,7 +26,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 - [x] Contact form + email notification (cPanel SMTP) + spam protection
 - [x] Publish/unpublish + on-demand revalidation
 - [x] SEO: metadata, OG, sitemap, JSON-LD
-- [ ] Basic analytics events + dashboard summary
+- [x] Basic analytics events + dashboard summary
 - [ ] Dashboard polish: empty states, skeletons, toasts, mobile layout
 - [ ] cPanel deployment guide & build/package script (export/package for client delivery)
 
