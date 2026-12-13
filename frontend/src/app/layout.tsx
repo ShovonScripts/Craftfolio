@@ -38,6 +38,9 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  ),
   title: 'CraftFolio',
   description:
     'Self-hosted portfolio platform for video editors & graphic designers.',
