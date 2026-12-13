@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   DashboardPageHeader,
+  MediaSpecHint,
   ReorderButtons,
 } from '@/components/dashboard/SectionShell';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -567,48 +568,103 @@ export default function DashboardProjectsPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 border-t border-[var(--border)] pt-4">
-              {form.cover_preview && (
-                <div className="relative h-14 w-24 overflow-hidden rounded border border-[var(--border)]">
-                  <Image
-                    src={form.cover_preview}
-                    alt="Cover preview"
-                    fill
-                    sizes="96px"
-                    className="object-cover"
-                  />
+            <div className="grid gap-4 border-t border-[var(--border)] pt-4 sm:grid-cols-2">
+              <div className="rounded-md border border-[var(--border)] bg-[var(--bg)]/40 p-3.5">
+                <p className="text-xs font-medium uppercase tracking-wider text-[var(--fg-muted)]">
+                  Project Cover Image
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                  {form.cover_preview && (
+                    <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded border border-[var(--border)]">
+                      <Image
+                        src={form.cover_preview}
+                        alt="Cover preview"
+                        fill
+                        sizes="96px"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
+                  <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {uploadingCover ? 'Uploading...' : 'Upload cover (16:9)'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      onChange={handleCoverUpload}
+                      disabled={uploadingCover}
+                      className="sr-only"
+                    />
+                  </label>
+                  {form.cover_media_ulid && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          cover_media_ulid: null,
+                          cover_preview: null,
+                        }))
+                      }
+                      className="text-xs text-[var(--fg-muted)] hover:text-red-500"
+                    >
+                      Remove
+                    </button>
+                  )}
                 </div>
-              )}
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{uploadingCover ? 'Uploading...' : 'Upload cover (16:9)'}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleCoverUpload}
-                  disabled={uploadingCover}
-                  className="sr-only"
+                <MediaSpecHint
+                  purpose="Thumbnail on Featured & Work cards, video poster, and project share card."
+                  dimensions="16:9 widescreen · min 1920 × 1080 px (keep focal subject centered for 21:9 lead crop)"
+                  formats="JPG, PNG, WebP, GIF · max 50 MB"
                 />
-              </label>
+              </div>
 
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {uploadingPreview ? 'Uploading...' : 'Upload hover video'}
-                </span>
-                <input
-                  type="file"
-                  accept="video/mp4,video/webm"
-                  onChange={handlePreviewUpload}
-                  disabled={uploadingPreview}
-                  className="sr-only"
+              <div className="rounded-md border border-[var(--border)] bg-[var(--bg)]/40 p-3.5">
+                <p className="text-xs font-medium uppercase tracking-wider text-[var(--fg-muted)]">
+                  Hover Preview Video Loop (Optional)
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                  <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {uploadingPreview ? 'Uploading...' : 'Upload hover video'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm"
+                      onChange={handlePreviewUpload}
+                      disabled={uploadingPreview}
+                      className="sr-only"
+                    />
+                  </label>
+                  {form.preview_media_ulid && (
+                    <>
+                      <span className="font-mono text-xs text-emerald-500">
+                        Hover video ready
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({
+                            ...prev,
+                            preview_media_ulid: null,
+                          }))
+                        }
+                        className="text-xs text-[var(--fg-muted)] hover:text-red-500"
+                      >
+                        Remove
+                      </button>
+                    </>
+                  )}
+                </div>
+                <MediaSpecHint
+                  purpose="Auto-plays silently when desktop visitors hover over this project card."
+                  dimensions="16:9 (1280 × 720 or 1920 × 1080 px) · 3–5s muted loop, ≤ 2 MB recommended"
+                  formats="MP4, WebM · max 50 MB"
                 />
-              </label>
-              {form.preview_media_ulid && (
-                <span className="font-mono text-xs text-emerald-500">
-                  Hover video ready
-                </span>
-              )}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
@@ -661,13 +717,19 @@ export default function DashboardProjectsPage() {
                     </span>
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
                       onChange={handleGalleryUpload}
                       disabled={uploadingGallery}
                       className="sr-only"
                     />
                   </label>
                 </div>
+
+                <MediaSpecHint
+                  purpose="Shown in the Masonry Gallery and fullscreen Lightbox on the project detail page."
+                  dimensions="Landscape (16:9), portrait (4:5), or square (1:1) · min 1600 px on the longest side"
+                  formats="JPG, PNG, WebP, GIF · max 50 MB each"
+                />
 
                 {(activeDetail?.media_items?.length ?? 0) > 0 && (
                   <div className="mt-3 flex flex-wrap gap-3">
@@ -722,14 +784,14 @@ export default function DashboardProjectsPage() {
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     aria-label="Before image"
                     onChange={(e) => setBeforeFile(e.target.files?.[0] ?? null)}
                     className="text-xs text-[var(--fg-muted)] file:mr-2 file:rounded file:border file:border-[var(--border)] file:bg-[var(--bg)] file:px-2.5 file:py-1.5 file:text-xs file:text-[var(--fg)]"
                   />
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     aria-label="After image"
                     onChange={(e) => setAfterFile(e.target.files?.[0] ?? null)}
                     className="text-xs text-[var(--fg-muted)] file:mr-2 file:rounded file:border file:border-[var(--border)] file:bg-[var(--bg)] file:px-2.5 file:py-1.5 file:text-xs file:text-[var(--fg)]"
@@ -743,6 +805,11 @@ export default function DashboardProjectsPage() {
                     {uploadingBeforeAfter ? 'Uploading...' : 'Add comparison'}
                   </button>
                 </div>
+                <MediaSpecHint
+                  purpose="Powers the interactive Before/After comparison slider (great for color grading, VFX, or retouching)."
+                  dimensions="16:9 (1920 × 1080 px) or 4:3 — both Before and After files must use the exact same dimensions"
+                  formats="JPG, PNG, WebP · max 50 MB each"
+                />
 
                 {(activeDetail?.before_after_pairs?.length ?? 0) > 0 && (
                   <ul className="mt-3 space-y-1.5">

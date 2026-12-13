@@ -5,6 +5,7 @@ import { Building2, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   DashboardPageHeader,
+  MediaSpecHint,
   ReorderButtons,
 } from '@/components/dashboard/SectionShell';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -199,32 +200,53 @@ export default function DashboardClientsPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <div className="flex items-center gap-3">
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{uploading ? 'Uploading...' : 'Upload logo (optional)'}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleLogoUpload}
-                  disabled={uploading}
-                  className="sr-only"
-                />
-              </label>
-              {form.logo_media_ulid && (
-                <span className="font-mono text-xs text-emerald-500">
-                  Logo attached
-                </span>
-              )}
+          <div className="space-y-2 border-t border-[var(--border)] pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--accent)]/60">
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {uploading ? 'Uploading...' : 'Upload client logo (optional)'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/png,image/webp,image/jpeg"
+                    onChange={handleLogoUpload}
+                    disabled={uploading}
+                    className="sr-only"
+                  />
+                </label>
+                {form.logo_media_ulid && (
+                  <>
+                    <span className="font-mono text-xs text-emerald-500">
+                      Logo attached
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({ ...prev, logo_media_ulid: null }))
+                      }
+                      className="text-xs text-[var(--fg-muted)] hover:text-red-500"
+                    >
+                      Remove
+                    </button>
+                  </>
+                )}
+              </div>
+              <button
+                type="submit"
+                disabled={saveMutation.isPending}
+                className="min-h-[44px] rounded-md bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-60"
+              >
+                {saveMutation.isPending ? 'Saving...' : 'Save client'}
+              </button>
             </div>
-            <button
-              type="submit"
-              disabled={saveMutation.isPending}
-              className="min-h-[44px] rounded-md bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-60"
-            >
-              {saveMutation.isPending ? 'Saving...' : 'Save client'}
-            </button>
+
+            <MediaSpecHint
+              purpose="Brand/studio mark stored with this client entry on your portfolio."
+              dimensions="Horizontal ~3:1 (e.g. 600 × 200 px) or 1:1 square (400 × 400 px) · transparent background recommended"
+              formats="PNG, WebP, JPG · max 50 MB"
+            />
           </div>
         </form>
       )}

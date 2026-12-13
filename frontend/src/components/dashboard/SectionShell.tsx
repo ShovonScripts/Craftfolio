@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export function DashboardPageHeader({
@@ -56,6 +56,45 @@ export function ReorderButtons({
       >
         <ArrowDown className="h-4 w-4" aria-hidden="true" />
       </button>
+    </div>
+  );
+}
+
+/**
+ * Displays consistent placement purpose, dimension/duration guidance,
+ * and file format limits beneath dashboard media upload controls.
+ */
+export function MediaSpecHint({
+  purpose,
+  dimensions,
+  formats,
+}: {
+  purpose: string;
+  dimensions: string;
+  formats: string;
+}) {
+  return (
+    <div className="mt-2.5 flex items-start gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)]/70 px-3 py-2 text-[11px] leading-relaxed text-[var(--fg-muted)]">
+      <Info
+        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+        aria-hidden="true"
+      />
+      <dl className="space-y-0.5">
+        <div>
+          <dt className="inline font-semibold text-[var(--fg)]">Used for: </dt>
+          <dd className="inline">{purpose}</dd>
+        </div>
+        <div>
+          <dt className="inline font-semibold text-[var(--fg)]">
+            Recommended size:{' '}
+          </dt>
+          <dd className="inline">{dimensions}</dd>
+        </div>
+        <div>
+          <dt className="inline font-semibold text-[var(--fg)]">Formats: </dt>
+          <dd className="inline">{formats}</dd>
+        </div>
+      </dl>
     </div>
   );
 }

@@ -4,7 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Trash2, Upload } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { DashboardPageHeader } from '@/components/dashboard/SectionShell';
+import {
+  DashboardPageHeader,
+  MediaSpecHint,
+} from '@/components/dashboard/SectionShell';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
 import { uploadMediaFile } from '@/lib/media';
@@ -176,7 +179,7 @@ export default function DashboardProfilePage() {
                 <span>{uploadingAvatar ? 'Uploading...' : 'Upload photo'}</span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
                   onChange={handleAvatarUpload}
                   disabled={uploadingAvatar}
                   className="sr-only"
@@ -197,6 +200,11 @@ export default function DashboardProfilePage() {
               )}
             </div>
           </div>
+          <MediaSpecHint
+            purpose="Square portrait shown in your About section and used as the hero video poster."
+            dimensions="1:1 square · min 600 × 600 px (1000 × 1000 px recommended)"
+            formats="JPG, PNG, WebP, GIF · max 50 MB (auto-resized)"
+          />
         </div>
 
         <div>
@@ -230,9 +238,11 @@ export default function DashboardProfilePage() {
               </>
             )}
           </div>
-          <p className="mt-2 text-xs text-[var(--fg-muted)]">
-            Keep muted background loops short (3–5s) for fast loading.
-          </p>
+          <MediaSpecHint
+            purpose="Plays as a silent ambient backdrop behind your Hero headline (and Showreel fallback if no embed URL is set)."
+            dimensions="16:9 widescreen (1920 × 1080 or 1280 × 720 px) · 3–5s seamless loop, ≤ 5 MB recommended"
+            formats="MP4, WebM · max 50 MB"
+          />
         </div>
       </section>
 
