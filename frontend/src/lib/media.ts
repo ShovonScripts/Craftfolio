@@ -1,5 +1,10 @@
 import { apiFetch } from '@/lib/api';
-import type { ApiResponse, MediaAsset, MediaUploadSign } from '@/types/api';
+import type {
+  ApiResponse,
+  MediaAsset,
+  MediaUploadSign,
+  OEmbedResult,
+} from '@/types/api';
 
 export async function signMediaUpload(): Promise<MediaUploadSign> {
   const res = await apiFetch<ApiResponse<MediaUploadSign>>(
@@ -33,4 +38,12 @@ export async function fetchMediaAsset(ulid: string): Promise<MediaAsset> {
 
 export async function deleteMediaAsset(ulid: string): Promise<void> {
   await apiFetch(`/media/${ulid}`, { method: 'DELETE' });
+}
+
+export async function resolveOEmbed(url: string): Promise<OEmbedResult> {
+  const res = await apiFetch<ApiResponse<OEmbedResult>>('/media/oembed', {
+    method: 'POST',
+    body: JSON.stringify({ url }),
+  });
+  return res.data;
 }

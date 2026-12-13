@@ -39,6 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/uploads/sign', [MediaController::class, 'sign']);
             Route::post('/', [MediaController::class, 'store']);
         });
+        Route::post('/oembed', [MediaController::class, 'oembed']);
         Route::get('/{mediaAsset:ulid}', [MediaController::class, 'show']);
         Route::delete('/{mediaAsset:ulid}', [MediaController::class, 'destroy']);
     });

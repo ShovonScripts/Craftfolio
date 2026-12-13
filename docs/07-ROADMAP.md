@@ -15,7 +15,7 @@ Pick the **first unchecked task** in the earliest unfinished phase. One task = o
 - [x] Owner auth endpoints + login / forgot-password UI (no public registration)
 - [x] Initial setup / profile wizard (`/setup`)
 - [x] Media service: image upload, queued variants (GD/Imagick, database queue) + blurhash, `media_assets` API
-- [ ] oEmbed endpoint for YouTube/Vimeo
+- [x] oEmbed endpoint for YouTube/Vimeo
 - [ ] Projects CRUD + categories/tags + reorder + attach media
 - [ ] Before/After pairs CRUD
 - [ ] Sections builder API + UI

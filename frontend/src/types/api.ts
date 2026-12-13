@@ -176,3 +176,10 @@ export interface MediaUploadSign {
   upload_url: string;
   disk: string;
 }
+
+export interface OEmbedResult {
+  provider: 'youtube' | 'vimeo';
+  thumbnail_url: string | null;
+  title: string | null;
+  embed_url: string;
+}
