@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -7,6 +8,7 @@ import { ThemeProvider } from '@/components/portfolio/layout/ThemeProvider';
 import { BeforeAfterSlider } from '@/components/portfolio/project/BeforeAfterSlider';
 import { GalleryMasonry } from '@/components/portfolio/project/GalleryMasonry';
 import { VideoPlayer } from '@/components/portfolio/project/VideoPlayer';
+import { JsonLd } from '@/components/seo/JsonLd';
 import {
   fetchPublicPortfolio,
   fetchPublicProject,
@@ -15,6 +17,55 @@ import messages from '@/messages/en.json';
 import type { Project, PublicPortfolio } from '@/types/api';
 
 export const revalidate = 3600;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+  ).replace(/\/$/, '');
+
+  try {
+    const [portfolio, project] = await Promise.all([
+      fetchPublicPortfolio(),
+      fetchPublicProject(slug),
+    ]);
+
+    if (!portfolio || !project) {
+      return { title: messages.common.appName };
+    }
+
+    const title = `${project.title} — ${portfolio.display_name}`;
+    const description = project.summary ?? project.description ?? '';
+    const coverUrl =
+      project.cover?.urls.lg ??
+      project.cover?.urls.md ??
+      project.cover?.urls.original;
+
+    return {
+      title,
+      description,
+      alternates: { canonical: `${siteUrl}/work/${project.slug}` },
+      openGraph: {
+        type: 'article',
+        title,
+        description,
+        url: `${siteUrl}/work/${project.slug}`,
+        ...(coverUrl ? { images: [{ url: coverUrl }] } : {}),
+      },
+      twitter: {
+        card: coverUrl ? 'summary_large_image' : 'summary',
+        title,
+        description,
+      },
+    };
+  } catch {
+    return { title: messages.common.appName };
+  }
+}
 
 export default async function ProjectDetailPage({
   params,
@@ -50,8 +101,33 @@ export default async function ProjectDetailPage({
   const beforeAfterPairs = project.before_after_pairs ?? [];
   const mediaItems = project.media_items ?? [];
 
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+  ).replace(/\/$/, '');
+
+  const workLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': project.type === 'video' ? 'VideoObject' : 'CreativeWork',
+    name: project.title,
+    url: `${siteUrl}/work/${project.slug}`,
+    ...(project.summary ? { description: project.summary } : {}),
+    creator: {
+      '@type': 'Person',
+      name: portfolio.display_name,
+    },
+    ...(coverUrl
+      ? {
+          thumbnailUrl: coverUrl,
+          image: coverUrl,
+        }
+      : {}),
+    ...(project.created_at ? { uploadDate: project.created_at } : {}),
+    ...(project.video_url ? { embedUrl: project.video_url } : {}),
+  };
+
   return (
     <ThemeProvider portfolio={portfolio}>
+      <JsonLd data={workLd} />
       <PortfolioNav portfolio={portfolio} />
       <main className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <Link

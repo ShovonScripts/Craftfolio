@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Footer } from '@/components/portfolio/layout/Footer';
 import { PortfolioNav } from '@/components/portfolio/layout/PortfolioNav';
@@ -11,6 +12,35 @@ import messages from '@/messages/en.json';
 import type { Project, PublicPortfolio } from '@/types/api';
 
 export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+  ).replace(/\/$/, '');
+
+  try {
+    const portfolio = await fetchPublicPortfolio();
+    if (!portfolio) {
+      return { title: messages.portfolio.workTitle };
+    }
+    const title = `${messages.portfolio.workTitle} — ${portfolio.display_name}`;
+    const description = portfolio.headline ?? portfolio.bio ?? '';
+
+    return {
+      title,
+      description,
+      alternates: { canonical: `${siteUrl}/work` },
+      openGraph: {
+        type: 'website',
+        title,
+        description,
+        url: `${siteUrl}/work`,
+      },
+    };
+  } catch {
+    return { title: messages.portfolio.workTitle };
+  }
+}
 
 export default async function WorkPage() {
   let portfolio: PublicPortfolio | null = null;
