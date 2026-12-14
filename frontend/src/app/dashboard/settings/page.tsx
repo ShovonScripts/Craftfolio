@@ -1,12 +1,17 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, ShieldCheck } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
-import { DashboardPageHeader } from '@/components/dashboard/SectionShell';
+import { ExternalLink, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import Image from 'next/image';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  DashboardPageHeader,
+  MediaSpecHint,
+} from '@/components/dashboard/SectionShell';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
 import { updatePassword } from '@/lib/auth';
+import { uploadMediaFile } from '@/lib/media';
 import { fetchOwnerPortfolio, updateOwnerPortfolio } from '@/lib/portfolio';
 
 export default function DashboardSettingsPage() {
@@ -20,6 +25,8 @@ export default function DashboardSettingsPage() {
 
   const [seoTitle, setSeoTitle] = useState('');
   const [seoDescription, setSeoDescription] = useState('');
+  const [faviconUrl, setFaviconUrl] = useState('');
+  const [uploadingFavicon, setUploadingFavicon] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -36,6 +43,11 @@ export default function DashboardSettingsPage() {
         ? portfolio.seo.description
         : (portfolio.bio ?? ''),
     );
+    setFaviconUrl(
+      typeof portfolio.seo?.favicon_url === 'string'
+        ? portfolio.seo.favicon_url
+        : '',
+    );
   }, [portfolio]);
 
   const saveMutation = useMutation({
@@ -45,6 +57,7 @@ export default function DashboardSettingsPage() {
           ...(portfolio?.seo ?? {}),
           title: seoTitle.trim(),
           description: seoDescription.trim(),
+          favicon_url: faviconUrl.trim() || null,
         },
       }),
     onSuccess: async () => {
@@ -58,6 +71,25 @@ export default function DashboardSettingsPage() {
       );
     },
   });
+
+  const handleFaviconUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingFavicon(true);
+    try {
+      const asset = await uploadMediaFile(file, 'Site favicon');
+      setFaviconUrl(asset.urls.thumb ?? asset.urls.original);
+      toast('Favicon uploaded. Click Save SEO to apply.', 'info');
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : 'Failed to upload favicon',
+        'error',
+      );
+    } finally {
+      setUploadingFavicon(false);
+      e.target.value = '';
+    }
+  };
 
   const passwordMutation = useMutation({
     mutationFn: updatePassword,
@@ -152,6 +184,59 @@ export default function DashboardSettingsPage() {
           <p className="mt-1 font-mono text-[11px] text-[var(--fg-muted)]">
             {seoDescription.length} / 160 recommended characters
           </p>
+        </div>
+
+        <div className="border-t border-[var(--border)] pt-4">
+          <p className="text-xs font-medium text-[var(--fg-muted)]">
+            Site Favicon
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg)]">
+              {faviconUrl ? (
+                <Image
+                  src={faviconUrl}
+                  alt="Site favicon preview"
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 rounded object-contain"
+                />
+              ) : (
+                <span className="font-mono text-[11px] text-[var(--fg-muted)]">
+                  32px
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]">
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {uploadingFavicon ? 'Uploading...' : 'Upload favicon'}
+                </span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={handleFaviconUpload}
+                  disabled={uploadingFavicon}
+                  className="sr-only"
+                />
+              </label>
+              {faviconUrl && (
+                <button
+                  type="button"
+                  onClick={() => setFaviconUrl('')}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[var(--border)] px-3 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:border-red-500/50 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Remove</span>
+                </button>
+              )}
+            </div>
+          </div>
+          <MediaSpecHint
+            purpose="Shown in browser tabs, bookmarks, and mobile home-screen shortcuts."
+            dimensions="1:1 square · 512 × 512 px or 64 × 64 px PNG recommended"
+            formats="PNG, JPG, WebP, GIF · max 50 MB"
+          />
         </div>
       </section>
 

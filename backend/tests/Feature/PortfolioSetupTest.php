@@ -81,4 +81,23 @@ it('updates owner portfolio profile and theme', function () {
         ])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['settings.sound_profile']);
+
+    $this->actingAs($user, 'web')
+        ->patchJson('/api/v1/portfolio', [
+            'seo' => [
+                'title' => 'Alex Mercer — Film Editor',
+                'favicon_url' => 'http://localhost:8000/storage/favicon.png',
+            ],
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.seo.favicon_url', 'http://localhost:8000/storage/favicon.png');
+
+    $this->actingAs($user, 'web')
+        ->patchJson('/api/v1/portfolio', [
+            'seo' => [
+                'favicon_url' => 'not-a-valid-url',
+            ],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['seo.favicon_url']);
 });

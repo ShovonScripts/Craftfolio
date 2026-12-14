@@ -18,6 +18,8 @@
     "rememberMe": "Keep me signed in",
     "signIn": "Sign in",
     "signingIn": "Signing in...",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "forgotPassword": "Forgot password?",
     "forgotTitle": "Reset your password",
     "forgotSubtitle": "Enter your owner email and we will send you a reset link.",
@@ -58,6 +60,8 @@
     "finish": "Launch dashboard",
     "finishing": "Saving...",
     "includeStarterPack": "Populate with niche starter projects, services, and testimonials",
+    "starterPackHint": "Adds sample projects, services, skills, and testimonials you can edit or replace anytime.",
+    "selectedLabel": "Selected",
     "alreadyConfigured": "Your portfolio is already configured.",
     "goToDashboard": "Go to dashboard"
   },
@@ -81,6 +85,7 @@
     "navSections": "Page Sections",
     "navMessages": "Messages",
     "navSettings": "SEO & Metadata",
+    "navManual": "User Manual",
     "navPortfolio": "Portfolio & Sections",
     "publish": "Publish site",
     "unpublish": "Unpublish",
@@ -176,6 +181,13 @@
     "contactSuccess": "Thanks! Your message has been sent.",
     "unpublishedTitle": "Portfolio is not published yet",
     "unpublishedBody": "Sign in or run the setup wizard to configure and publish your CraftFolio site.",
+    "unpublishedStatus": "Draft mode",
+    "unpublishedStep1Title": "Choose craft",
+    "unpublishedStep1Desc": "Tailor sections and project formats to your discipline.",
+    "unpublishedStep2Title": "Select theme",
+    "unpublishedStep2Desc": "Switch between Noir, Studio, or Neon with custom accents.",
+    "unpublishedStep3Title": "Publish site",
+    "unpublishedStep3Desc": "Go live with SEO metadata, sitemap, and analytics.",
     "signInCta": "Sign in",
     "setupCta": "Open setup wizard",
     "backToWork": "All projects",
@@ -247,5 +259,77 @@
     "completeBody": "Database migrated, owner account provisioned, and the installer is now locked.",
     "frontendEnvLabel": "Save in frontend/.env.local:",
     "cronLabel": "Add these cPanel Cron Jobs (every minute):"
+  },
+  "manual": {
+    "title": "User Manual",
+    "subtitle": "Everything you need to manage, update, and publish your CraftFolio website.",
+    "quickStartTitle": "Quick Start (5 Simple Steps)",
+    "quickStartSubtitle": "Follow these steps in order when setting up your site for the first time.",
+    "quickStartSteps": [
+      {
+        "title": "1. Update your Profile & Hero",
+        "body": "Open Profile & Hero to set your name, headline, short bio, availability status, avatar, and showreel link. You can also upload your CV or Rate Card PDF here."
+      },
+      {
+        "title": "2. Add your Projects",
+        "body": "Go to Projects to add your best work (video embeds, image galleries, or case studies). Upload a cover image, add a short summary, and turn on Featured for top projects."
+      },
+      {
+        "title": "3. Add Services, Skills & Testimonials",
+        "body": "Fill in your Services & Pricing, Skills & Tools, Client logos, Testimonials, and Social Links so visitors can trust your work and contact you easily."
+      },
+      {
+        "title": "4. Pick your Theme & Page Sections",
+        "body": "Open Theme & Presets to choose Noir, Studio, or Neon and set your accent color. Use Page Sections to show, hide, or reorder sections on your homepage."
+      },
+      {
+        "title": "5. Click Publish site",
+        "body": "When everything looks good, click Publish site at the bottom of the left sidebar. Your portfolio goes live immediately for everyone."
+      }
+    ],
+    "pagesTitle": "Dashboard Guide",
+    "pagesSubtitle": "Click any section below to jump straight to that page.",
+    "pages": [
+      { "name": "Overview", "href": "/dashboard", "desc": "See visitor counts, top-viewed projects, and quick shortcuts." },
+      { "name": "Messages", "href": "/dashboard/messages", "desc": "Read, filter, reply to, or delete inquiries sent from your contact form." },
+      { "name": "Profile & Hero", "href": "/dashboard/profile", "desc": "Edit your name, headline, bio, avatar, showreel, WhatsApp, and CV PDF." },
+      { "name": "Projects", "href": "/dashboard/projects", "desc": "Create, edit, reorder, and publish your video, gallery, and case study work." },
+      { "name": "Services & Pricing", "href": "/dashboard/services", "desc": "List the services you offer with optional starting prices and units." },
+      { "name": "Skills & Tools", "href": "/dashboard/skills", "desc": "Show your software stack and core skills." },
+      { "name": "Testimonials", "href": "/dashboard/testimonials", "desc": "Add client quotes, star ratings, and client photos." },
+      { "name": "Clients", "href": "/dashboard/clients", "desc": "Display logos and links for brands you have worked with." },
+      { "name": "Social Links", "href": "/dashboard/social", "desc": "Connect YouTube, Vimeo, Instagram, LinkedIn, Behance, or your website." },
+      { "name": "Theme & Presets", "href": "/dashboard/appearance", "desc": "Switch themes, customize accent color, or load a niche starter pack." },
+      { "name": "Page Sections", "href": "/dashboard/sections", "desc": "Turn homepage sections on or off and change their order and headings." },
+      { "name": "SEO & Metadata", "href": "/dashboard/settings", "desc": "Set Google search title/description, social share image, and change your password." }
+    ],
+    "mediaTitle": "Recommended Image & Video Sizes",
+    "mediaSubtitle": "Using the right sizes keeps your portfolio fast and sharp on every screen.",
+    "mediaSpecs": [
+      { "item": "Project Cover / Showreel Poster", "size": "1920 × 1080 px (16:9)", "format": "JPG, PNG, or WebP" },
+      { "item": "Profile Avatar", "size": "600 × 600 px (1:1 square)", "format": "JPG, PNG, or WebP" },
+      { "item": "Social Share (OG) Image", "size": "1200 × 630 px", "format": "JPG or PNG" },
+      { "item": "Hover Video Preview", "size": "3–5 seconds, under 2 MB", "format": "MP4 or WebM (muted)" },
+      { "item": "CV / Rate Card", "size": "Single PDF document", "format": "PDF" }
+    ],
+    "publishingTitle": "Draft vs. Live Publishing",
+    "publishingBody": "While your site is in Draft mode, visitors see a placeholder screen. Click Publish site in the sidebar whenever you are ready to go live. You can switch back to Draft at any time using Unpublish.",
+    "securityTitle": "Account & Password Security",
+    "securityBody": "To keep your admin panel safe, change the default password right after your first login. Go to SEO & Metadata in the sidebar and use the Change Password form.",
+    "faqTitle": "Common Questions",
+    "faqs": [
+      {
+        "q": "Why does my homepage say 'Portfolio is not published yet'?",
+        "a": "Your portfolio is currently in Draft mode. Click Publish site at the bottom-left of the dashboard sidebar to make it public."
+      },
+      {
+        "q": "How can I quickly fill my site with example content?",
+        "a": "Open Theme & Presets, scroll to Starter Content Packs, pick your creative niche, and click Apply starter pack. You can edit or delete the sample items afterward."
+      },
+      {
+        "q": "I updated a project or section — why didn't the live page change?",
+        "a": "Make sure you clicked Save on the form, and check that the project's Published toggle is turned on. Then refresh your public site."
+      }
+    ]
   }
 }

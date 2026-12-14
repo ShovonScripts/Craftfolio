@@ -127,14 +127,23 @@ export default function SetupWizardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 px-4 py-10 text-zinc-100 sm:px-6">
-      <div className="mx-auto max-w-3xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6">
+    <div className="relative min-h-screen overflow-hidden bg-[#0A0A0B] px-4 py-10 text-[#F5F5F4] sm:px-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 50% 0%, rgba(229, 180, 84, 0.09), transparent 46%), linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 64px 64px, 64px 64px',
+        }}
+      />
+      <div className="relative mx-auto max-w-3xl">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800/80 pb-6">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-amber-400">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#E5B454]">
               {messages.common.appName}
             </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
+            <h1 className="font-display mt-1.5 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
               {t.title}
             </h1>
             <p className="mt-1 text-sm text-zinc-400">{t.subtitle}</p>
@@ -142,7 +151,7 @@ export default function SetupWizardPage() {
           {me.portfolio && (
             <Link
               href="/dashboard"
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-4 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-900"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700/90 bg-zinc-900/70 px-4 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B454]"
             >
               {t.goToDashboard}
             </Link>
@@ -151,7 +160,7 @@ export default function SetupWizardPage() {
 
         <nav
           aria-label="Setup steps"
-          className="mt-6 grid grid-cols-3 gap-2 text-xs font-medium sm:text-sm"
+          className="mt-6 grid grid-cols-3 gap-2.5 text-xs font-medium sm:text-sm"
         >
           {[
             { num: 1 as const, label: t.stepNiche },
@@ -165,25 +174,29 @@ export default function SetupWizardPage() {
                 key={item.num}
                 type="button"
                 onClick={() => setStep(item.num)}
-                className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 transition-colors ${
+                className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B454] ${
                   active
-                    ? 'border-amber-400 bg-amber-400/10 text-amber-300'
+                    ? 'border-[#E5B454] bg-[#E5B454]/10 text-[#E5B454] shadow-[0_0_0_1px_rgba(229,180,84,0.2)]'
                     : complete
-                      ? 'border-zinc-700 bg-zinc-900 text-zinc-200'
-                      : 'border-zinc-800 bg-zinc-900/40 text-zinc-500'
+                      ? 'border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:border-zinc-600'
+                      : 'border-zinc-800/80 bg-zinc-900/40 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300'
                 }`}
               >
-                {complete && <Check className="h-3.5 w-3.5 text-amber-400" />}
+                {complete && <Check className="h-3.5 w-3.5 text-[#E5B454]" />}
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="mt-8 rounded-lg border border-zinc-800 bg-zinc-900/60 p-6 sm:p-8">
+        <div className="relative mt-7 overflow-hidden rounded-xl border border-zinc-800/90 bg-[#121215]/95 p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)] sm:p-8">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E5B454]/40 to-transparent"
+          />
           {step === 1 && (
             <div>
-              <h2 className="text-xl font-semibold text-zinc-50">
+              <h2 className="font-display text-xl font-semibold text-zinc-50">
                 {t.nicheHeading}
               </h2>
               <p className="mt-1 text-sm text-zinc-400">{t.nicheSubheading}</p>
@@ -208,17 +221,29 @@ export default function SetupWizardPage() {
                       key={niche.key}
                       type="button"
                       onClick={() => setSelectedNiche(niche.key)}
-                      className={`flex min-h-[120px] flex-col items-start justify-between rounded-md border p-5 text-left transition-all ${
+                      className={`group flex min-h-[126px] flex-col items-start justify-between rounded-xl border p-5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B454] ${
                         selected
-                          ? 'border-amber-400 bg-amber-400/10 ring-1 ring-amber-400'
-                          : 'border-zinc-800 bg-zinc-950/60 hover:border-zinc-700'
+                          ? 'border-[#E5B454] bg-[#E5B454]/[0.08] ring-1 ring-[#E5B454]'
+                          : 'border-zinc-800 bg-[#0A0A0B]/70 hover:border-zinc-600'
                       }`}
                     >
-                      <Icon
-                        className={`h-6 w-6 ${
-                          selected ? 'text-amber-400' : 'text-zinc-400'
-                        }`}
-                      />
+                      <div className="flex w-full items-center justify-between">
+                        <span
+                          className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border ${
+                            selected
+                              ? 'border-[#E5B454]/40 bg-[#E5B454]/15 text-[#E5B454]'
+                              : 'border-zinc-800 bg-zinc-900 text-zinc-400 group-hover:text-zinc-200'
+                          }`}
+                        >
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        {selected && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#E5B454]/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#E5B454]">
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                            {t.selectedLabel}
+                          </span>
+                        )}
+                      </div>
                       <div className="mt-4">
                         <p className="font-semibold text-zinc-100">
                           {niche.label}
@@ -236,7 +261,7 @@ export default function SetupWizardPage() {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="min-h-[44px] rounded-lg bg-amber-400 px-6 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-300"
+                  className="min-h-[44px] rounded-lg bg-[#E5B454] px-6 text-sm font-semibold text-[#0A0A0B] shadow-[0_8px_24px_-6px_rgba(229,180,84,0.4)] transition-all hover:bg-[#ecc26e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B454]"
                 >
                   {messages.common.next}
                 </button>
@@ -246,7 +271,7 @@ export default function SetupWizardPage() {
 
           {step === 2 && (
             <div>
-              <h2 className="text-xl font-semibold text-zinc-50">
+              <h2 className="font-display text-xl font-semibold text-zinc-50">
                 {t.themeHeading}
               </h2>
               <p className="mt-1 text-sm text-zinc-400">{t.themeSubheading}</p>
@@ -259,27 +284,74 @@ export default function SetupWizardPage() {
                       key={theme.key}
                       type="button"
                       onClick={() => setSelectedTheme(theme.key)}
-                      className={`flex flex-col justify-between rounded-md border p-4 text-left transition-all ${
+                      className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B454] ${
                         selected
-                          ? 'border-amber-400 ring-1 ring-amber-400'
-                          : 'border-zinc-800 hover:border-zinc-700'
+                          ? 'border-[#E5B454] ring-1 ring-[#E5B454]'
+                          : 'border-zinc-800 hover:border-zinc-600'
                       }`}
                       style={{
                         backgroundColor: theme.config.bg,
                         color: theme.config.fg,
                       }}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-base font-semibold">
-                          {theme.name}
-                        </span>
-                        <span
-                          className="h-4 w-4 rounded-full border border-white/20"
-                          style={{ backgroundColor: theme.config.accent }}
-                        />
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-display text-base font-semibold">
+                            {theme.name}
+                          </span>
+                          {selected ? (
+                            <span
+                              className="inline-flex h-5 w-5 items-center justify-center rounded-full"
+                              style={{
+                                backgroundColor: theme.config.accent,
+                                color: theme.config.bg,
+                              }}
+                            >
+                              <Check className="h-3 w-3" aria-hidden="true" />
+                            </span>
+                          ) : (
+                            <span
+                              className="h-3.5 w-3.5 rounded-full border border-white/20"
+                              style={{ backgroundColor: theme.config.accent }}
+                            />
+                          )}
+                        </div>
+
+                        <div
+                          aria-hidden="true"
+                          className="mt-3 rounded-lg border p-2.5"
+                          style={{
+                            borderColor: `${theme.config.fg}1f`,
+                            backgroundColor: `${theme.config.fg}08`,
+                          }}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span
+                              className="h-1.5 w-8 rounded-full opacity-70"
+                              style={{ backgroundColor: theme.config.fg }}
+                            />
+                            <span
+                              className="h-1.5 w-4 rounded-full"
+                              style={{ backgroundColor: theme.config.accent }}
+                            />
+                          </div>
+                          <div
+                            className="mt-3 h-2.5 w-4/5 rounded-sm"
+                            style={{ backgroundColor: theme.config.fg }}
+                          />
+                          <div
+                            className="mt-1.5 h-1.5 w-3/5 rounded-sm opacity-50"
+                            style={{ backgroundColor: theme.config.fg_muted }}
+                          />
+                          <div
+                            className="mt-3 h-4 w-12 rounded"
+                            style={{ backgroundColor: theme.config.accent }}
+                          />
+                        </div>
                       </div>
+
                       <p
-                        className="mt-6 text-xs"
+                        className="mt-4 font-mono text-[11px]"
                         style={{ color: theme.config.fg_muted }}
                       >
                         {theme.config.font_display} / {theme.config.font_body}
@@ -293,14 +365,14 @@ export default function SetupWizardPage() {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="min-h-[44px] rounded-lg border border-zinc-700 px-5 text-sm font-medium text-zinc-200 hover:bg-zinc-800"
+                  className="min-h-[44px] rounded-lg border border-zinc-700/90 bg-zinc-900/60 px-5 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-900"
                 >
                   {messages.common.back}
                 </button>
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="min-h-[44px] rounded-lg bg-amber-400 px-6 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-300"
+                  className="min-h-[44px] rounded-lg bg-[#E5B454] px-6 text-sm font-semibold text-[#0A0A0B] shadow-[0_8px_24px_-6px_rgba(229,180,84,0.4)] transition-all hover:bg-[#ecc26e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B454]"
                 >
                   {messages.common.next}
                 </button>
@@ -315,7 +387,7 @@ export default function SetupWizardPage() {
               noValidate
             >
               <div>
-                <h2 className="text-xl font-semibold text-zinc-50">
+                <h2 className="font-display text-xl font-semibold text-zinc-50">
                   {t.profileHeading}
                 </h2>
                 <p className="mt-1 text-sm text-zinc-400">
@@ -424,14 +496,21 @@ export default function SetupWizardPage() {
               </div>
 
               {!me.portfolio && (
-                <label className="flex items-center gap-2 text-sm text-zinc-300">
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-zinc-800 bg-[#0A0A0B]/70 p-4 text-sm text-zinc-200 transition-colors hover:border-zinc-700">
                   <input
                     type="checkbox"
                     checked={includeStarterPack}
                     onChange={(e) => setIncludeStarterPack(e.target.checked)}
-                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-950"
+                    className="mt-0.5 h-4 w-4 rounded border-zinc-700 bg-[#0A0A0B] accent-[#E5B454]"
                   />
-                  <span>{t.includeStarterPack}</span>
+                  <span>
+                    <span className="block font-medium text-zinc-100">
+                      {t.includeStarterPack}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-zinc-400">
+                      {t.starterPackHint}
+                    </span>
+                  </span>
                 </label>
               )}
 
@@ -439,14 +518,14 @@ export default function SetupWizardPage() {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="min-h-[44px] rounded-lg border border-zinc-700 px-5 text-sm font-medium text-zinc-200 hover:bg-zinc-800"
+                  className="min-h-[44px] rounded-lg border border-zinc-700/90 bg-zinc-900/60 px-5 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-900"
                 >
                   {messages.common.back}
                 </button>
                 <button
                   type="submit"
                   disabled={mutation.isPending}
-                  className="min-h-[44px] rounded-lg bg-amber-400 px-6 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-300 disabled:opacity-60"
+                  className="min-h-[44px] rounded-lg bg-[#E5B454] px-6 text-sm font-semibold text-[#0A0A0B] shadow-[0_8px_24px_-6px_rgba(229,180,84,0.4)] transition-all hover:bg-[#ecc26e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B454] disabled:opacity-60"
                 >
                   {mutation.isPending ? t.finishing : t.finish}
                 </button>

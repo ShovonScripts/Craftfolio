@@ -53,7 +53,7 @@ themes ◄─ portfolios.theme_id
 | showreel_url | varchar(500) null | |
 | showreel_media_id | FK null | |
 | settings | JSON | accent color, fonts, cursor on/off, motion level |
-| seo | JSON | title, description, og_media_id |
+| seo | JSON | title, description, og_media_id, favicon_url |
 | is_published | bool default false | |
 | published_at | timestamp null | |
 

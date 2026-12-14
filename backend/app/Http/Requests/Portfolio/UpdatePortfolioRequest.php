@@ -48,6 +48,9 @@ class UpdatePortfolioRequest extends FormRequest
             'settings.cv_label' => ['nullable', 'string', 'max:60'],
             'settings.whatsapp' => ['nullable', 'string', 'max:30'],
             'seo' => ['sometimes', 'array'],
+            'seo.title' => ['nullable', 'string', 'max:120'],
+            'seo.description' => ['nullable', 'string', 'max:320'],
+            'seo.favicon_url' => ['nullable', 'url', 'max:500'],
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  BookOpen,
   Briefcase,
   Building2,
   ExternalLink,
@@ -194,6 +195,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       label: t.groupSettings,
       items: [
         { href: '/dashboard/settings', label: t.navSettings, icon: Search },
+        { href: '/dashboard/manual', label: t.navManual, icon: BookOpen },
       ],
     },
   ];

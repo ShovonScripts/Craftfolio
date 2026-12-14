@@ -7,6 +7,7 @@ import {
   Syne,
 } from 'next/font/google';
 import { QueryProvider } from '@/components/providers/QueryProvider';
+import { fetchPublicPortfolio } from '@/lib/public-portfolio';
 import './globals.css';
 
 const spaceGrotesk = Space_Grotesk({
@@ -45,14 +46,38 @@ const manrope = Manrope({
   preload: false,
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
-  ),
-  title: 'CraftFolio',
-  description:
-    'Self-hosted portfolio platform for video editors & graphic designers.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  let faviconUrl: string | undefined;
+
+  try {
+    const portfolio = await fetchPublicPortfolio();
+    if (
+      typeof portfolio?.seo?.favicon_url === 'string' &&
+      portfolio.seo.favicon_url
+    ) {
+      faviconUrl = portfolio.seo.favicon_url;
+    }
+  } catch {
+    faviconUrl = undefined;
+  }
+
+  return {
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+    ),
+    title: 'CraftFolio',
+    description:
+      'Self-hosted portfolio platform for video editors & graphic designers.',
+    ...(faviconUrl
+      ? {
+          icons: {
+            icon: faviconUrl,
+            apple: faviconUrl,
+          },
+        }
+      : {}),
+  };
+}
 
 export default function RootLayout({
   children,

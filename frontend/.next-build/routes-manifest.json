@@ -68,6 +68,12 @@
       "namedRegex": "^/dashboard/clients(?:/)?$"
     },
     {
+      "page": "/dashboard/manual",
+      "regex": "^/dashboard/manual(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/manual(?:/)?$"
+    },
+    {
       "page": "/dashboard/messages",
       "regex": "^/dashboard/messages(?:/)?$",
       "routeKeys": {},

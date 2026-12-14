@@ -2,8 +2,10 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ApiRequestError } from '@/lib/api';
@@ -20,6 +22,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -53,11 +56,18 @@ export default function LoginPage() {
   const t = messages.auth;
 
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl sm:p-8">
-      <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
+    <div className="relative overflow-hidden rounded-xl border border-zinc-800/90 bg-[#121215]/95 p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] backdrop-blur-sm sm:p-8">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E5B454]/45 to-transparent"
+      />
+
+      <h1 className="font-display text-2xl font-semibold tracking-tight text-zinc-50 sm:text-[26px]">
         {t.loginTitle}
       </h1>
-      <p className="mt-2 text-sm text-zinc-400">{t.loginSubtitle}</p>
+      <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
+        {t.loginSubtitle}
+      </p>
 
       <form
         onSubmit={handleSubmit((values) => mutation.mutate(values))}
@@ -87,7 +97,7 @@ export default function LoginPage() {
             placeholder={t.emailPlaceholder}
             aria-invalid={Boolean(errors.email)}
             {...register('email')}
-            className="mt-1.5 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
+            className="mt-1.5 min-h-[44px] w-full rounded-lg border border-zinc-700/90 bg-[#0A0A0B] px-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 transition-colors focus:border-[#E5B454] focus:outline-none focus:ring-2 focus:ring-[#E5B454]/25"
           />
           {errors.email?.message && (
             <p role="alert" className="mt-1.5 text-xs text-red-400">
@@ -106,20 +116,34 @@ export default function LoginPage() {
             </label>
             <Link
               href="/forgot-password"
-              className="inline-flex min-h-[44px] items-center text-xs font-medium text-amber-400 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="inline-flex min-h-[44px] items-center rounded text-xs font-medium text-[#E5B454] transition-colors hover:text-[#ecc26e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B454]"
             >
               {t.forgotPassword}
             </Link>
           </div>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            placeholder={t.passwordPlaceholder}
-            aria-invalid={Boolean(errors.password)}
-            {...register('password')}
-            className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
-          />
+          <div className="relative mt-1">
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              placeholder={t.passwordPlaceholder}
+              aria-invalid={Boolean(errors.password)}
+              {...register('password')}
+              className="min-h-[44px] w-full rounded-lg border border-zinc-700/90 bg-[#0A0A0B] pl-3.5 pr-12 text-sm text-zinc-100 placeholder:text-zinc-500 transition-colors focus:border-[#E5B454] focus:outline-none focus:ring-2 focus:ring-[#E5B454]/25"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? t.hidePassword : t.showPassword}
+              className="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center rounded-r-lg text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B454]"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           {errors.password?.message && (
             <p role="alert" className="mt-1.5 text-xs text-red-400">
               {errors.password.message}
@@ -131,7 +155,7 @@ export default function LoginPage() {
           <input
             type="checkbox"
             {...register('remember')}
-            className="h-4 w-4 rounded border-zinc-600 bg-zinc-950 text-amber-400 focus:ring-amber-400"
+            className="h-4 w-4 rounded border-zinc-600 bg-[#0A0A0B] text-[#E5B454] accent-[#E5B454] focus:ring-[#E5B454]"
           />
           {t.rememberMe}
         </label>
@@ -139,7 +163,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="min-h-[44px] w-full rounded-lg bg-amber-400 px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-[44px] w-full rounded-lg bg-[#E5B454] px-4 text-sm font-semibold text-[#0A0A0B] shadow-[0_8px_24px_-6px_rgba(229,180,84,0.4)] transition-all hover:bg-[#ecc26e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#121215] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {mutation.isPending ? t.signingIn : t.signIn}
         </button>

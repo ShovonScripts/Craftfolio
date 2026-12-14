@@ -19,7 +19,8 @@ app/
 │  ├─ appearance/                   # themes, accent color, motion, sound settings, starter packs
 │  ├─ sections/                     # sections builder (order, visibility, headings)
 │  ├─ messages/                     # contact inbox (filter, reply, mark read)
-│  └─ settings/                     # SEO, metadata preview & account password change
+│  ├─ settings/                     # SEO, metadata preview & account password change
+│  └─ manual/                       # client-facing admin user manual
 ├─ api/revalidate/route.ts          # on-demand ISR (checks x-revalidate-secret)
 ├─ sitemap.ts, robots.ts
 └─ not-found.tsx
