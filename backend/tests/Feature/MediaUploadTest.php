@@ -115,3 +115,19 @@ it('rejects disallowed file extensions on upload', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['file']);
 });
+
+it('rejects unsafe storage paths on media registration', function () {
+    Storage::fake('public');
+    $this->seed(DatabaseSeeder::class);
+    $user = User::firstOrFail();
+
+    $this->actingAs($user, 'web')
+        ->postJson('/api/v1/media', ['path' => '../secret.txt'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['path']);
+
+    $this->actingAs($user, 'web')
+        ->postJson('/api/v1/media', ['path' => '/etc/passwd'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['path']);
+});

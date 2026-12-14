@@ -10,9 +10,10 @@ Success: `{ "data": ... }` (+ `meta`/`links` for lists). Errors: standard Larave
 | POST | `/install/test-db` | tests MySQL/MariaDB credentials before installing (403 once locked) |
 | POST | `/install/run` | writes `.env`, migrates, seeds, provisions owner & writes lock file (403 once locked) |
 
-## Auth
+## Health & Auth
 | Method | Path | Notes |
 |---|---|---|
+| GET | `/health` | health check (`{ status: "ok", version: "v1" }`) |
 | GET | `/sanctum/csrf-cookie` | call before login |
 | POST | `/auth/login` | email, password (owner login only; no public registration) |
 | POST | `/auth/logout` | |
@@ -53,7 +54,8 @@ Success: `{ "data": ... }` (+ `meta`/`links` for lists). Errors: standard Larave
 | POST | `/media/oembed` | `{url}` → `{provider, thumbnail_url, title, embed_url}` |
 
 ## Other owner resources (standard CRUD + `PUT /{resource}/reorder`)
-`/categories`, `/tags`, `/services`, `/testimonials`, `/clients`, `/skills`, `/social-links`
+`/categories`, `/services`, `/testimonials`, `/clients`, `/skills`, `/social-links`
+`/tags` (CRUD only: `GET/POST /tags`, `PATCH/DELETE /tags/{id}`)
 
 ## Messages & analytics (owner)
 | Method | Path |

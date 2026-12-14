@@ -117,10 +117,10 @@ Index: `(portfolio_id, is_published, position)`.
 `id, portfolio_id, platform (youtube|vimeo|instagram|behance|dribbble|linkedin|x|tiktok|website|…), url, position`
 
 ### contact_messages
-`id, portfolio_id, name, email, subject null, message text, ip_hash, user_agent, is_read bool, created_at`
+`id, portfolio_id, name, email, subject null, message text, ip_hash, user_agent, is_read bool, created_at, updated_at`
 
 ### analytics_events
-`id, portfolio_id, project_id null, type (page_view|project_view|contact_submit|link_click|showreel_play), visitor_hash (daily-salted hash, no raw IP), referrer null, country char(2) null, device varchar(20) null, created_at`
+`id, portfolio_id, project_id null, type (page_view|project_view|contact_submit|link_click|showreel_play), visitor_hash (daily-salted hash, no raw IP), referrer null, country char(2) null, device varchar(20) null, created_at, updated_at`
 Indexes: `(portfolio_id, type, created_at)`. Aggregate nightly into `analytics_daily` (portfolio_id, date, type, count) later.
 
 ## Seed data (required)

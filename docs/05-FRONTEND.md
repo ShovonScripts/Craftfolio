@@ -10,8 +10,9 @@ app/
 ├─ (auth)/login, forgot-password, reset-password
 ├─ install/                         # non-CLI cPanel web installer wizard (locked once installed)
 ├─ setup/                           # initial client setup wizard (niche → theme → profile) if not yet configured
-├─ dashboard/                       # CSR, auth-guarded (middleware)
+├─ dashboard/                       # CSR, auth-guarded (client-side via DashboardLayout)
 │  ├─ page.tsx                      # overview + analytics summary + quick jump
+│  ├─ portfolio/                    # redirects to /dashboard/sections
 │  ├─ profile/                      # name, headline, bio, avatar, showreel
 │  ├─ projects/                     # editor with categories, cover/gallery upload, before/after
 │  ├─ services/ skills/ testimonials/ clients/ social/
@@ -35,7 +36,7 @@ A `SectionRenderer` maps `section.type` → component using a registry. Themes c
 ```
 components/portfolio/
 ├─ sections/ Hero, Showreel, FeaturedWork, WorkGrid, About, Services, Testimonials, Clients, Contact
-├─ project/ ProjectCard, VideoCard (hover preview), GalleryMasonry, Lightbox, BeforeAfterSlider, VideoPlayer, CaseStudyBlocks
+├─ project/ ProjectCard (with hover video preview), GalleryMasonry, Lightbox, BeforeAfterSlider, VideoPlayer
 ├─ layout/ PortfolioNav, Footer, ThemeProvider
 ├─ SoundProvider.tsx
 └─ SectionRenderer.tsx

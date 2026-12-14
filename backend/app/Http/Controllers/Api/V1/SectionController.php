@@ -17,8 +17,6 @@ class SectionController extends Controller
     {
         $portfolio = $request->user()->portfolio()->firstOrFail();
 
-        RevalidateFrontend::dispatch(['portfolio']);
-
         return SectionResource::collection($portfolio->sections()->get());
     }
 

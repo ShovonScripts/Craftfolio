@@ -25,7 +25,26 @@ class StoreMediaRequest extends FormRequest
                 'max:51200',
                 'mimes:jpg,jpeg,png,webp,gif,mp4,webm,pdf',
             ],
-            'path' => ['required_without:file', 'string', 'max:500'],
+            'path' => [
+                'required_without:file',
+                'string',
+                'max:500',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! is_string($value)) {
+                        return;
+                    }
+
+                    if (
+                        str_starts_with($value, '/')
+                        || str_contains($value, '\\')
+                        || str_contains($value, '..')
+                        || str_contains($value, '://')
+                        || ! preg_match('/^[a-zA-Z0-9._\-\/]+$/', $value)
+                    ) {
+                        $fail('The '.$attribute.' must be a safe relative storage path.');
+                    }
+                },
+            ],
             'original_name' => ['sometimes', 'string', 'max:255'],
             'mime' => ['sometimes', 'string', 'max:120'],
             'size_bytes' => ['sometimes', 'integer', 'min:0'],
