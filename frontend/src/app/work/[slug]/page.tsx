@@ -43,7 +43,11 @@ export async function generateMetadata({
     }
 
     const title = `${project.title} — ${portfolio.display_name}`;
-    const description = project.summary ?? project.description ?? '';
+    const description =
+      project.summary ||
+      project.description ||
+      portfolio.bio ||
+      `${project.title} — ${project.type.replace('_', ' ')} project by ${portfolio.display_name}.`;
     const coverUrl =
       project.cover?.urls.lg ??
       project.cover?.urls.md ??
@@ -173,9 +177,12 @@ export default async function ProjectDetailPage({
         </div>
 
         <header className="mt-6 border-b border-[var(--border)] pb-8">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[var(--accent)]">
-            {project.category && <span>{project.category.name}</span>}
-            <span>·</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-muted)]">
+            {project.category && (
+              <span className="rounded-[var(--radius-sm)] bg-[var(--accent)] px-2 py-0.5 font-semibold text-[var(--accent-fg)]">
+                {project.category.name}
+              </span>
+            )}
             <span>{project.type.replace('_', ' ')}</span>
           </div>
 

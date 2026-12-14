@@ -115,7 +115,7 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
               onClick={() => setSelectedType('all')}
               className={`min-h-[44px] rounded-[var(--radius-sm)] border px-3.5 text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedType === 'all'
-                  ? 'border-[var(--accent)] text-[var(--accent)]'
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                   : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
               }`}
             >
@@ -129,7 +129,7 @@ export function WorkFilterGrid({ projects, categories }: WorkFilterGridProps) {
                 onClick={() => setSelectedType(type)}
                 className={`min-h-[44px] rounded-[var(--radius-sm)] border px-3.5 text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   selectedType === type
-                    ? 'border-[var(--accent)] text-[var(--accent)]'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                     : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
                 }`}
               >
