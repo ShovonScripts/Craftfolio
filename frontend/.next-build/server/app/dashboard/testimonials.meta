@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/dashboard/layout,_N_T_/dashboard/testimonials/layout,_N_T_/dashboard/testimonials/page,_N_T_/dashboard/testimonials,portfolio"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/4075b5f77239b9e2aab9db1b03966bb00d6a6956fe12de88b403f81d56cadec4/$/dashboard/testimonials",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/dashboard/testimonials/page"
+    },
+    "isFallback": false
+  }
+}
