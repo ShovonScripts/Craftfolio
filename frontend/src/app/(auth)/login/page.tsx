@@ -4,8 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ApiRequestError } from '@/lib/api';
@@ -20,8 +20,17 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-export default function LoginPage() {
+function getSafeNextPath(raw: string | null): string | null {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
+    return null;
+  }
+  return raw;
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const safeNext = getSafeNextPath(searchParams.get('next'));
   const [showPassword, setShowPassword] = useState(false);
 
   const {
@@ -37,7 +46,7 @@ export default function LoginPage() {
   const mutation = useMutation({
     mutationFn: login,
     onSuccess: (me) => {
-      router.push(me.portfolio ? '/dashboard' : '/setup');
+      router.push(safeNext ?? (me.portfolio ? '/dashboard' : '/setup'));
     },
     onError: (err) => {
       if (err instanceof ApiRequestError && err.errors) {
@@ -169,5 +178,19 @@ export default function LoginPage() {
         </button>
       </form>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="rounded-xl border border-zinc-800/90 bg-[#121215]/95 p-8 text-center text-sm text-zinc-400">
+          {messages.common.loading}
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

@@ -59,7 +59,7 @@ export default function SetupWizardPage() {
 
   useEffect(() => {
     if (isMeError) {
-      router.replace('/login');
+      router.replace('/login?next=/setup');
     }
   }, [isMeError, router]);
 
