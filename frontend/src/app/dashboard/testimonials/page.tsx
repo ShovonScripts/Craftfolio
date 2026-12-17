@@ -152,6 +152,7 @@ export default function DashboardTestimonialsPage() {
       );
     } finally {
       setUploadingAvatar(false);
+      e.target.value = '';
     }
   };
 

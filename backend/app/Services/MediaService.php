@@ -118,42 +118,53 @@ class MediaService
                 throw new RuntimeException('Unable to decode image with GD.');
             }
 
-            $origWidth = imagesx($source);
-            $origHeight = imagesy($source);
-            $blurhash = BlurhashEncoder::encode($source);
+            try {
+                $source = $this->normalizeExifOrientation($source, $contents, $asset->mime);
 
-            $useWebp = function_exists('imagewebp');
-            $ext = $useWebp ? 'webp' : 'jpg';
-            $baseDir = pathinfo($asset->path, PATHINFO_DIRNAME);
-            $baseName = pathinfo($asset->path, PATHINFO_FILENAME);
+                $origWidth = imagesx($source);
+                $origHeight = imagesy($source);
+                $blurhash = BlurhashEncoder::encode($source);
 
-            $variants = [];
-            foreach (self::VARIANT_WIDTHS as $label => $maxWidth) {
-                $targetWidth = min($origWidth, $maxWidth);
-                $targetHeight = (int) max(1, round(($origHeight / max(1, $origWidth)) * $targetWidth));
+                $useWebp = function_exists('imagewebp');
+                $ext = $useWebp ? 'webp' : 'jpg';
+                $baseDir = pathinfo($asset->path, PATHINFO_DIRNAME);
+                $prefix = ($baseDir === '.' || $baseDir === '') ? '' : "{$baseDir}/";
+                $baseName = pathinfo($asset->path, PATHINFO_FILENAME);
 
-                $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
-                imagealphablending($canvas, false);
-                imagesavealpha($canvas, true);
-                imagecopyresampled($canvas, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $origWidth, $origHeight);
+                $variants = [];
+                foreach (self::VARIANT_WIDTHS as $label => $maxWidth) {
+                    $targetWidth = min($origWidth, $maxWidth);
+                    $targetHeight = (int) max(1, round(($origHeight / max(1, $origWidth)) * $targetWidth));
 
-                ob_start();
-                if ($useWebp) {
-                    imagewebp($canvas, null, 82);
-                } else {
-                    imagejpeg($canvas, null, 85);
+                    $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
+                    if ($useWebp) {
+                        imagealphablending($canvas, false);
+                        imagesavealpha($canvas, true);
+                    } else {
+                        $white = imagecolorallocate($canvas, 255, 255, 255);
+                        imagefill($canvas, 0, 0, $white);
+                        imagealphablending($canvas, true);
+                    }
+                    imagecopyresampled($canvas, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $origWidth, $origHeight);
+
+                    ob_start();
+                    if ($useWebp) {
+                        imagewebp($canvas, null, 82);
+                    } else {
+                        imagejpeg($canvas, null, 85);
+                    }
+                    $encoded = ob_get_clean();
+                    imagedestroy($canvas);
+
+                    if ($encoded !== false) {
+                        $variantPath = "{$prefix}{$baseName}_{$label}.{$ext}";
+                        $disk->put($variantPath, $encoded);
+                        $variants[$label] = $variantPath;
+                    }
                 }
-                $encoded = ob_get_clean();
-                imagedestroy($canvas);
-
-                if ($encoded !== false) {
-                    $variantPath = "{$baseDir}/{$baseName}_{$label}.{$ext}";
-                    $disk->put($variantPath, $encoded);
-                    $variants[$label] = $variantPath;
-                }
+            } finally {
+                imagedestroy($source);
             }
-
-            imagedestroy($source);
 
             $asset->update([
                 'width' => $origWidth,
@@ -295,5 +306,35 @@ class MediaService
         }
 
         return MediaKind::File;
+    }
+
+    private function normalizeExifOrientation(GdImage $source, string $contents, string $mime): GdImage
+    {
+        if ($mime !== 'image/jpeg' || ! function_exists('exif_read_data')) {
+            return $source;
+        }
+
+        $exif = @exif_read_data('data://image/jpeg;base64,'.base64_encode($contents));
+        $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+
+        $angle = match ($orientation) {
+            3 => 180,
+            6 => -90,
+            8 => 90,
+            default => 0,
+        };
+
+        if ($angle === 0) {
+            return $source;
+        }
+
+        $rotated = @imagerotate($source, $angle, 0);
+        if (! $rotated instanceof GdImage) {
+            return $source;
+        }
+
+        imagedestroy($source);
+
+        return $rotated;
     }
 }

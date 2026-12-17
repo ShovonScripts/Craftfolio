@@ -126,6 +126,7 @@ export default function DashboardProfilePage() {
       );
     } finally {
       setUploadingAvatar(false);
+      e.target.value = '';
     }
   };
 
@@ -144,6 +145,7 @@ export default function DashboardProfilePage() {
       );
     } finally {
       setUploadingReel(false);
+      e.target.value = '';
     }
   };
 
@@ -162,6 +164,7 @@ export default function DashboardProfilePage() {
       );
     } finally {
       setUploadingCv(false);
+      e.target.value = '';
     }
   };
 

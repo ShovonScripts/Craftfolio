@@ -115,6 +115,7 @@ export default function DashboardProjectsPage() {
   const [uploadingBeforeAfter, setUploadingBeforeAfter] = useState(false);
   const [beforeFile, setBeforeFile] = useState<File | null>(null);
   const [afterFile, setAfterFile] = useState<File | null>(null);
+  const [beforeAfterInputKey, setBeforeAfterInputKey] = useState(0);
 
   const { data, isLoading } = useQuery({
     queryKey: ['projects'],
@@ -241,6 +242,7 @@ export default function DashboardProjectsPage() {
       );
     } finally {
       setUploadingCover(false);
+      e.target.value = '';
     }
   };
 
@@ -259,6 +261,7 @@ export default function DashboardProjectsPage() {
       );
     } finally {
       setUploadingPreview(false);
+      e.target.value = '';
     }
   };
 
@@ -278,6 +281,7 @@ export default function DashboardProjectsPage() {
       );
     } finally {
       setUploadingGallery(false);
+      e.target.value = '';
     }
   };
 
@@ -295,6 +299,7 @@ export default function DashboardProjectsPage() {
       });
       setBeforeFile(null);
       setAfterFile(null);
+      setBeforeAfterInputKey((k) => k + 1);
       await queryClient.invalidateQueries({ queryKey: ['project', form.ulid] });
       toast('Before/After pair added.', 'success');
     } catch (err) {
@@ -783,6 +788,7 @@ export default function DashboardProjectsPage() {
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <input
+                    key={`before-${beforeAfterInputKey}`}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     aria-label="Before image"
@@ -790,6 +796,7 @@ export default function DashboardProjectsPage() {
                     className="text-xs text-[var(--fg-muted)] file:mr-2 file:rounded file:border file:border-[var(--border)] file:bg-[var(--bg)] file:px-2.5 file:py-1.5 file:text-xs file:text-[var(--fg)]"
                   />
                   <input
+                    key={`after-${beforeAfterInputKey}`}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     aria-label="After image"

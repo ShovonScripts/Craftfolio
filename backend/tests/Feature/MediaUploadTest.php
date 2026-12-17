@@ -131,3 +131,42 @@ it('rejects unsafe storage paths on media registration', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['path']);
 });
+
+it('processes jpeg, png with transparency, webp, and gif uploads into variants and valid urls', function (string $filename, string $mime) {
+    Storage::fake('public');
+    Queue::fake();
+    $this->seed(DatabaseSeeder::class);
+    $user = User::firstOrFail();
+
+    $file = UploadedFile::fake()->image($filename, 1200, 800);
+
+    $response = $this->actingAs($user, 'web')
+        ->post('/api/v1/media', ['file' => $file]);
+
+    $response->assertCreated()
+        ->assertJsonPath('data.kind', 'image')
+        ->assertJsonPath('data.mime', $mime);
+
+    $asset = MediaAsset::latest('id')->firstOrFail();
+    (new ProcessImageVariants($asset->id))->handle(app(MediaService::class));
+
+    $asset->refresh();
+    expect($asset->status)->toBe(MediaStatus::Ready)
+        ->and($asset->width)->toBe(1200)
+        ->and($asset->height)->toBe(800)
+        ->and($asset->blurhash)->not->toBeEmpty()
+        ->and($asset->variants)->toHaveKeys(['thumb', 'md', 'lg']);
+
+    $showResponse = $this->actingAs($user, 'web')
+        ->getJson("/api/v1/media/{$asset->ulid}")
+        ->assertOk()
+        ->assertJsonPath('data.status', 'ready');
+
+    $urls = $showResponse->json('data.urls');
+    expect($urls)->toHaveKeys(['original', 'thumb', 'md', 'lg']);
+})->with([
+    'jpeg' => ['photo.jpg', 'image/jpeg'],
+    'png' => ['graphic.png', 'image/png'],
+    'webp' => ['render.webp', 'image/webp'],
+    'gif' => ['loop.gif', 'image/gif'],
+]);

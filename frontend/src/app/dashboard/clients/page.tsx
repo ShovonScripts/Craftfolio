@@ -112,6 +112,7 @@ export default function DashboardClientsPage() {
       );
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   };
 
